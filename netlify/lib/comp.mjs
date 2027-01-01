@@ -26,14 +26,17 @@ export function compEmailFor(name) {
   return String(name).toLowerCase() + COMP_EMAIL_DOMAIN;
 }
 
-// Key-store record for a comp key. paid_through is null: evaluateKey treats comp as never expiring.
+// Far-future paid_through: the update server requires a future paid_through to serve releases.
+export const COMP_PAID_THROUGH = '9999-12-31T00:00:00.000Z';
+
+// Key-store record for a comp key. evaluateKey treats comp as never expiring regardless of paid_through.
 export function compKeyRecord({ key_sha256, name, status = 'active', now = new Date().toISOString() }) {
   return {
     key_sha256,
     tier: COMP_TIER,
     access: 'full',
     status,
-    paid_through: null,
+    paid_through: COMP_PAID_THROUGH,
     addons: [],
     customer_ref: 'comp_' + name,
     comp: true,
@@ -57,7 +60,7 @@ export function compSubscriberRecord({ key_sha256, key_prefix, name, status = 'a
     status,
     stripe_status: null,
     trial_end: null,
-    paid_through: null,
+    paid_through: COMP_PAID_THROUGH,
     cancel_at_period_end: false,
     addons: [],
     key_sha256,

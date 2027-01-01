@@ -57,7 +57,13 @@ for (const name of COMP_PEOPLE) {
   const status = priorKey?.status === 'revoked' ? 'revoked' : 'active';
   if (!dryRun) {
     if (!priorKey) await keyStore().setJSON(sha, compKeyRecord({ key_sha256: sha, name, status, now }));
+    else if (priorKey.paid_through !== compKeyRecord({ key_sha256: sha, name }).paid_through) {
+      await keyStore().setJSON(sha, { ...priorKey, paid_through: compKeyRecord({ key_sha256: sha, name }).paid_through, updated_at: now });
+    }
     if (!priorSub) await subStore().setJSON(subKey, compSubscriberRecord({ key_sha256: sha, key_prefix: keyPrefix(keys[name]), name, status, now }));
+    else if (priorSub.paid_through !== compKeyRecord({ key_sha256: sha, name }).paid_through) {
+      await subStore().setJSON(subKey, { ...priorSub, paid_through: compKeyRecord({ key_sha256: sha, name }).paid_through, updated_at: now });
+    }
   }
   const saved = dryRun ? (priorKey || compKeyRecord({ key_sha256: sha, name, status, now })) : await keyStore().get(sha, { type: 'json' });
   const verdict = evaluateKey(saved);

@@ -4,6 +4,9 @@ import { parseUpdatePublicKey, verifyRequestSignature } from '../lib/request-sig
 
 const HASH_RE = /^[0-9a-f]{64}$/;
 
+// Far-future paid_through stored on comp records; comp validity never depends on it.
+export const COMP_PAID_THROUGH = '9999-12-31T00:00:00.000Z';
+
 export function evaluateKey(rec, now = Date.now()) {
   if (!rec) return { valid: false, status: 'unknown' };
   // Complimentary family access: full Executive library, never expires, no Stripe billing.
@@ -15,9 +18,9 @@ export function evaluateKey(rec, now = Date.now()) {
       plan: rec.tier || 'executive',
       access: 'full',
       status: revoked ? 'revoked' : 'active',
-      paid_through: null,
+      // The update server rejects a null paid_through, so report the stored far-future date.
+      paid_through: rec.paid_through || COMP_PAID_THROUGH,
       addons: Array.isArray(rec.addons) ? rec.addons : [],
-      comp: true,
     };
   }
   const end = rec.paid_through ? Date.parse(rec.paid_through) : NaN;

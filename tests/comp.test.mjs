@@ -18,7 +18,7 @@ test('comp key records are full Executive, active, never expire, and are not mon
   assert.equal(COMP_TIER, 'executive');
   assert.equal(rec.access, 'full');
   assert.equal(rec.comp, true);
-  assert.equal(rec.paid_through, null);
+  assert.equal(rec.paid_through, '9999-12-31T00:00:00.000Z');
   assert.equal(rec.customer_ref, 'comp_kane');
   assert.equal(isCompRecord(rec), true);
   assert.equal(isMonitoringRecord(rec), false);
