@@ -1,4 +1,5 @@
 ---
+import { PURCHASE_LIVE } from '../config/purchase';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 <BaseLayout
@@ -10,15 +11,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div class="container prose">
       <p class="eyebrow">Legal</p>
       <h1>CaneOS Privacy Policy</h1>
-      <p style="margin-bottom:0;"><strong>Effective Date:</strong> December 31, 2026 &middot; <strong>Operator:</strong> Cane Capital LLC</p>
+      <p style="margin-bottom:0;"><strong>Effective Date:</strong> {PURCHASE_LIVE ? "January 1, 2027" : "December 31, 2026"} &middot; <strong>Operator:</strong> Cane Capital LLC</p>
     </div>
   </section>
 
   <section class="section">
     <div class="container prose">
-      <h2>1. Data we collect today (waitlist &amp; newsletter)</h2>
+      <h2>{PURCHASE_LIVE ? "1. Newsletter and previous waitlist data" : "1. Data we collect today (waitlist & newsletter)"}</h2>
       <p>
-        While CaneOS is in early access (waitlist open), we collect only the information you submit on our waitlist or free newsletter forms:
+        {PURCHASE_LIVE ? "From our waitlist and free newsletter forms, we collect:" : "While CaneOS is in early access (waitlist open), we collect only the information you submit on our waitlist or free newsletter forms:"}
       </p>
       <ul>
         <li>Your email address</li>
@@ -26,14 +27,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <li>The page where you submitted the form, timestamp, and consent text version</li>
       </ul>
 
-      <h2>2. Data collected once paid subscriptions launch</h2>
+      <h2>{PURCHASE_LIVE ? "2. Data collected for trials and paid subscriptions" : "2. Data collected once paid subscriptions launch"}</h2>
       <p>
-        When self-serve trials and subscriptions open, we will also collect:
+        {PURCHASE_LIVE ? "For self-serve trials and subscriptions, we also collect:" : "When self-serve trials and subscriptions open, we will also collect:"}
       </p>
       <ul>
         <li>Account name, email address, selected plan, and seat list (for Family and Executive plans)</li>
         <li>Auto-renewal consent records and billing status (payment card details are processed and held by Stripe, not stored on Cane Capital servers)</li>
         <li>Records of updates limited to a short part of your CaneOS access code, the time of the update, and which update you received</li>
+        <li>Campaign attribution: campaign parameters (UTM), the first page you visited, and the time of that first visit. We store this in your browser for 30 days using local storage or a cookie and send it to Stripe Checkout if you start a trial or subscription.</li>
       </ul>
 
       <h2>3. Your bots' data stays in your own Grok Bot account</h2>
@@ -43,9 +45,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
       <h2>4. Service providers</h2>
       <ul>
-        <li><strong>Waitlist &amp; newsletter capture (current):</strong> Form submissions are stored via Netlify Forms under Cane Capital LLC's account.</li>
-        <li><strong>Email delivery (at launch):</strong> Transactional and monthly newsletter emails will be sent via Loops once enabled.</li>
-        <li><strong>Billing (at launch):</strong> Subscription checkout, tax calculation, and billing management will be processed by Stripe.</li>
+        <li><strong>{PURCHASE_LIVE ? "Waitlist & newsletter capture:" : "Waitlist & newsletter capture (current):"}</strong> Form submissions are stored via Netlify Forms under Cane Capital LLC's account.</li>
+        <li><strong>{PURCHASE_LIVE ? "Email delivery:" : "Email delivery (at launch):"}</strong> {PURCHASE_LIVE ? "Transactional account and billing emails are sent via Resend." : "Transactional and monthly newsletter emails will be sent via Loops once enabled."}</li>
+        <li><strong>{PURCHASE_LIVE ? "Billing:" : "Billing (at launch):"}</strong> {PURCHASE_LIVE ? "Subscription checkout, tax calculation, and billing management are processed by Stripe." : "Subscription checkout, tax calculation, and billing management will be processed by Stripe."}</li>
         <li><strong>Website hosting:</strong> Static marketing pages are hosted via GitHub Pages.</li>
       </ul>
 

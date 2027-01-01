@@ -1,4 +1,5 @@
 ---
+import { PURCHASE_LIVE } from '../config/purchase';
 import BaseLayout from '../layouts/BaseLayout.astro';
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
@@ -11,7 +12,7 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     <div class="container prose">
       <p class="eyebrow">CaneOS</p>
       <h1>Contact and Support</h1>
-      <p>For questions about CaneOS or the waitlist, email us:</p>
+      <p>{PURCHASE_LIVE ? "For questions about CaneOS, your account, or billing, email us:" : "For questions about CaneOS or the waitlist, email us:"}</p>
       <p class="contact-email"><a href="mailto:support@cane.capital">support@cane.capital</a></p>
       <p>Most answers come within one business day.</p>
       <p>You can also find answers in <a href={B + 'help/'}>Help &amp; FAQ</a>.</p>
