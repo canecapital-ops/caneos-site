@@ -61,23 +61,28 @@ for (const route of ['/', '/pricing/', '/account/', '/help/']) {
   });
 }
 
-await check('homepage shows video still and no video', async () => {
+await check('homepage shows text-only explainer video', async () => {
   const r = await request(SITE + '/?monitor=' + Date.now(), { cache: 'no-store' });
   const html = await r.text();
   ensure(r.status === 200, 'HTTP ' + r.status);
-  ensure(!/<video\b/i.test(html), 'homepage contains a video element');
-  ensure(!/caneos-explainer-final-|<video\b|"@type"\s*:\s*"VideoObject"/i.test(html), 'homepage still references the removed video');
+  ensure(!html.includes('caneos-video-poster.webp') && !html.includes('caneos-explainer-final-'), 'homepage references old illustrated media');
   const section = html.match(/<section\b[^>]*id="video"[^>]*>([\s\S]*?)<\/section>/i);
   ensure(section, 'homepage video section missing');
   const body = section[1];
   ensure(/<h2\b[^>]*>\s*Learning CaneOS in 45 Seconds\s*<\/h2>/i.test(body), 'video section heading is incorrect');
-  ensure(/<img\b[^>]*src="\/caneos-video-poster\.webp"/i.test(body), 'video still image missing');
-  ensure(/<figcaption\b[^>]*>\s*Video coming soon\s*<\/figcaption>/i.test(body), 'Video coming soon label missing');
-  const image = await request(SITE + '/caneos-video-poster.webp');
-  ensure(image.status === 200, 'video still HTTP ' + image.status);
-  ensure((image.headers.get('content-type') || '').startsWith('image/webp'), 'video still is not WebP');
-  ensure((await image.arrayBuffer()).byteLength > 0, 'video still is empty');
-  return 'still image and Video coming soon label; no video element';
+  ensure(!body.includes('Video coming soon'), 'Video coming soon label is still present');
+  const videos = (html.toLowerCase().match(/<video[ >]/g) || []).length;
+  ensure(videos === 1, 'expected one video element, found ' + videos);
+  const vs = body.indexOf('<video');
+  const v = vs < 0 ? '' : body.slice(vs, body.indexOf('>', vs) + 1);
+  for (const expected of ["id=\"caneos-explainer\"","controls","playsinline","preload=\"metadata\"","poster=\"/caneos-explainer-v2-poster-16x9.jpg\"","data-desktop=\"/caneos-explainer-v2-16x9.mp4\"","data-mobile=\"/caneos-explainer-v2-9x16.mp4\"","data-mobile-poster=\"/caneos-explainer-v2-poster-9x16.jpg\""]) ensure(v.includes(expected), 'video missing ' + expected);
+  ensure(!v.includes('autoplay'), 'video autoplay is enabled');
+  for (const [file, type] of [["caneos-explainer-v2-poster-16x9.jpg","image/jpeg"],["caneos-explainer-v2-poster-9x16.jpg","image/jpeg"],["caneos-explainer-v2-16x9.mp4","video/mp4"],["caneos-explainer-v2-9x16.mp4","video/mp4"]]) {
+    const asset = await request(SITE + '/' + file, { method: 'HEAD' });
+    ensure(asset.status === 200, file + ' HTTP ' + asset.status);
+    ensure((asset.headers.get('content-type') || '').startsWith(type), file + ' has incorrect content type');
+  }
+  return 'text-only desktop and mobile videos and posters';
 });
 
 await check('API health is live', async () => {

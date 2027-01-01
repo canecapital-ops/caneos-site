@@ -123,13 +123,18 @@ export async function sendSetupEmail({ to, tier, access, subscriberKey, accountU
     subscriberKey,
     '',
     'Already have Grok Bot?',
-    'Your CaneOS trial or subscription is ready. Install CaneOS with your subscriber key using the steps below.',
+    'Start your trial on the Pricing Page (https://www.os.cane.capital/pricing/), then use these steps to install CaneOS in Grok Bot with your subscriber key:',
+    '',
+    "1. Save your subscriber key into your Grok Bot Vault as an environment secret. Never paste your key directly into a skill file.",
+    "2. Install the CaneOS stub skills once. Your local safety guardrails stay permanently locked on your side for full protection.",
+    "3. Talk to your Chief of Staff in plain words, as it manages everything across all your bots. Monthly updates arrive automatically from there with new skills and capabilities added all the time.",
     '',
     'New to Grok Bot?',
-    'Step 1: Get Grok Bot and sign in: https://grok.com/refer/bot?code=TEPPBZZ7KFBX',
+    'Step 1: Download Grok Bot and sign in.',
+    'Get Grok Bot: https://grok.com/refer/bot?code=TEPPBZZ7KFBX',
     'We earn a credit if you sign up through this link.',
-    'Step 2: Start your CaneOS free trial. You can skip this step because you already checked out.',
-    'Step 3: Install CaneOS with your key using the steps below.',
+    'Step 2: Start your CaneOS free trial from the Pricing Page (https://www.os.cane.capital/pricing/).',
+    "Step 3: Install CaneOS with your key using the install steps under \"Already have Grok Bot?\" https://www.os.cane.capital/account/#already-have-grok-bot",
     '',
     'How to install CaneOS in Grok Bot:',
     '1. Open Grok Bot and add your subscriber key to your Vault as an environment secret (never paste it into a skill file).',
@@ -155,17 +160,22 @@ export async function sendSetupEmail({ to, tier, access, subscriberKey, accountU
       <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#334155;">Subscriber key (shown once &mdash; save in your Grok Bot Vault):</p>
       <code style="display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;color:#0F172A;word-break:break-all;">${escapeHtml(subscriberKey)}</code>
     </div>
-    <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:4px;padding:16px;margin:0 0 12px;">
+    <div id="already-have-grok-bot" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:4px;padding:16px;margin:0 0 12px;">
       <h2 style="margin:0 0 8px;font-size:16px;color:#0F172A;">Already have Grok Bot?</h2>
-      <p style="margin:0;font-size:14px;line-height:1.6;color:#334155;">Your CaneOS trial or subscription is ready. Install CaneOS with your subscriber key using the steps below.</p>
+      <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#334155;">Start your trial on the <a href="https://www.os.cane.capital/pricing/">Pricing Page</a>, then use these steps to install CaneOS in Grok Bot with your subscriber key:</p>
+      <ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.6;color:#334155;">
+        <li>Save your subscriber key into your Grok Bot Vault as an environment secret. Never paste your key directly into a skill file.</li>
+        <li>Install the CaneOS stub skills once. Your local safety guardrails stay permanently locked on your side for full protection.</li>
+        <li>Talk to your Chief of Staff in plain words, as it manages everything across all your bots. Monthly updates arrive automatically from there with new skills and capabilities added all the time.</li>
+      </ol>
     </div>
     <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:4px;padding:16px;margin:0 0 20px;">
       <h2 style="margin:0 0 8px;font-size:16px;color:#0F172A;">New to Grok Bot?</h2>
-      <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#334155;"><strong>Step 1:</strong> Get Grok Bot and sign in.</p>
+      <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#334155;"><strong>Step 1:</strong> Download Grok Bot and sign in.</p>
       <p style="margin:0 0 4px;"><a href="https://grok.com/refer/bot?code=TEPPBZZ7KFBX" target="_blank" rel="sponsored nofollow noopener" style="display:inline-block;background:#FFFFFF;color:#004C99;border:1px solid #0066CC;text-decoration:none;font-weight:600;font-size:14px;line-height:20px;padding:12px 20px;border-radius:4px;">Get Grok Bot</a></p>
       <p style="margin:0 0 12px;font-size:12px;line-height:1.6;color:#334155;">We earn a credit if you sign up through this link.</p>
-      <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#334155;"><strong>Step 2:</strong> Start your CaneOS free trial. You can skip this step because you already checked out.</p>
-      <p style="margin:0;font-size:14px;line-height:1.6;color:#334155;"><strong>Step 3:</strong> Install CaneOS with your key using the steps below.</p>
+      <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#334155;"><strong>Step 2:</strong> Start your CaneOS free trial from the <a href="https://www.os.cane.capital/pricing/">Pricing Page</a>.</p>
+      <p style="margin:0;font-size:14px;line-height:1.6;color:#334155;"><strong>Step 3:</strong> Install CaneOS with your key using the install steps under <a href="https://www.os.cane.capital/account/#already-have-grok-bot">"Already have Grok Bot?"</a></p>
     </div>
     <h2 style="margin:0 0 8px;font-size:16px;color:#0F172A;">Install in Grok Bot</h2>
     <ol style="margin:0 0 20px;padding-left:20px;font-size:14px;line-height:1.6;color:#334155;">
