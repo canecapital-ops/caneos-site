@@ -12,14 +12,21 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
       <p class="eyebrow">Free monthly updates</p>
       <h2 id="newsletter-heading">Get the free CaneOS newsletter</h2>
       <p>Once a month, see what's new in CaneOS and learn one simple way to use your AI team.</p>
-      <form
+<form
         class="form-inline"
+        name="caneos-newsletter"
+        method="POST"
+        action={endpoint}
         data-caneos-newsletter-form
         data-endpoint={endpoint}
         data-source-page={sourcePage}
+        netlify-honeypot="bot-field"
         novalidate
       >
         <input type="hidden" name="form-name" value="caneos-newsletter" />
+        <input type="hidden" name="source_page" value={sourcePage} />
+        <input type="hidden" name="consent_text_version" value="newsletter-v1-2026-12-31" />
+        <input type="hidden" name="submitted_at" value="" />
         <div class="hp-field" aria-hidden="true">
           <label for={"nl-hp-" + sourcePage.replace(/[^a-z0-9]/gi, '')}>Leave this field blank</label>
           <input id={"nl-hp-" + sourcePage.replace(/[^a-z0-9]/gi, '')} name="bot-field" tabindex="-1" autocomplete="off" />
@@ -52,44 +59,24 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
     window.__caneosNewsletterBound = true;
     document.querySelectorAll('[data-caneos-newsletter-form]').forEach(function (form) {
       form.addEventListener('submit', function (e) {
-        e.preventDefault();
         var status = form.parentElement.querySelector('[data-nl-status]');
         var emailInput = form.querySelector('input[name="email"]');
-        var hpInput = form.querySelector('input[name="bot-field"]');
-        var btn = form.querySelector('button[type="submit"]');
         var email = (emailInput.value || '').trim();
-        if (hpInput && hpInput.value) return;
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          e.preventDefault();
           status.textContent = 'Enter a valid email address.';
           status.className = 'form-msg err';
           emailInput.focus();
           return;
         }
-        btn.disabled = true;
+        emailInput.value = email;
+        form.querySelector('input[name="submitted_at"]').value = new Date().toISOString();
+        // Native POST: only Netlify's success redirect shows the confirmation page.
         status.textContent = 'Saving your signup...';
         status.className = 'form-msg';
-        var body = new URLSearchParams({
-          'form-name': 'caneos-newsletter',
-          'email': email,
-          'source_page': form.getAttribute('data-source-page') || window.location.pathname,
-          'consent_text_version': 'newsletter-v1-2026-12-31',
-          'submitted_at': new Date().toISOString()
-        });
-        fetch(form.getAttribute('data-endpoint'), {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: body.toString()
-        }).then(function () {
-          status.textContent = "You're on the list for the free monthly CaneOS newsletter.";
-          status.className = 'form-msg ok';
-          emailInput.value = '';
-          btn.disabled = false;
-        }).catch(function () {
-          status.textContent = "We couldn't complete your signup. Please try again later.";
-          status.className = 'form-msg err';
-          btn.disabled = false;
-        });
+      });
+      window.addEventListener('pageshow', function (e) {
+        if (e.persisted) form.parentElement.querySelector('[data-nl-status]').textContent = '';
       });
     });
   })();

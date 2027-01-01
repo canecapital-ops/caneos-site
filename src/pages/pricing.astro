@@ -142,10 +142,17 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
         </p>
         <form
           id="caneos-waitlist-form"
+          name="caneos-waitlist"
+          method="POST"
+          action={endpoint}
           data-endpoint={endpoint}
+          netlify-honeypot="bot-field"
           novalidate
         >
           <input type="hidden" name="form-name" value="caneos-waitlist" />
+          <input type="hidden" name="source_page" value="/pricing/" />
+          <input type="hidden" name="consent_text_version" value="waitlist-v1-2026-12-31" />
+          <input type="hidden" name="submitted_at" value="" />
           <div class="hp-field" aria-hidden="true">
             <label for="wl-hp">Leave this field blank</label>
             <input id="wl-hp" name="bot-field" tabindex="-1" autocomplete="off" />
@@ -287,45 +294,23 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
     var form = document.getElementById('caneos-waitlist-form');
     if (form) {
       form.addEventListener('submit', function (e) {
-        e.preventDefault();
         var status = document.getElementById('wl-status');
-        var hp = document.getElementById('wl-hp');
-        var submitBtn = form.querySelector('button[type="submit"]');
         var email = (emailInput.value || '').trim();
-        if (hp && hp.value) return;
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          e.preventDefault();
           status.textContent = 'Enter a valid email address.';
           status.className = 'form-msg err';
           emailInput.focus();
           return;
         }
-        submitBtn.disabled = true;
+        emailInput.value = email;
+        form.querySelector('input[name="submitted_at"]').value = new Date().toISOString();
+        // Native POST: only Netlify's success redirect shows the confirmation page.
         status.textContent = 'Saving your waitlist request...';
         status.className = 'form-msg';
-        var body = new URLSearchParams({
-          'form-name': 'caneos-waitlist',
-          'email': email,
-          'plan': planSelect ? planSelect.value : 'CaneOS Individual',
-          'billing_period': periodSelect ? periodSelect.value : currentPeriod,
-          'source_page': '/pricing/',
-          'consent_text_version': 'waitlist-v1-2026-12-31',
-          'submitted_at': new Date().toISOString()
-        });
-        fetch(form.getAttribute('data-endpoint'), {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: body.toString()
-        }).then(function () {
-          status.textContent = "You're on the waitlist for " + (planSelect ? planSelect.value : 'CaneOS') + ". We'll email you when 14-day free trials open.";
-          status.className = 'form-msg ok';
-          emailInput.value = '';
-          submitBtn.disabled = false;
-        }).catch(function () {
-          status.textContent = "We couldn't complete your request. Please try again later.";
-          status.className = 'form-msg err';
-          submitBtn.disabled = false;
-        });
+      });
+      window.addEventListener('pageshow', function (e) {
+        if (e.persisted) document.getElementById('wl-status').textContent = '';
       });
     }
   })();
