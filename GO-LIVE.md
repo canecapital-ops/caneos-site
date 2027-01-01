@@ -34,7 +34,9 @@ Use this checklist when Alan approves flipping CaneOS from waitlist to live self
 1. Confirm UK VAT registration status if selling to GB (or keep GB restricted until approved). isBillingCountryAllowed() in netlify/lib/plans.mjs blocks live GB purchases; change it only after UK VAT registration is complete and approved.
 2. Create live products, prices, and portal configuration:
    ```bash
-   STRIPE_SECRET_KEY=sk_live_... CONFIRM_LIVE_STRIPE=YES node scripts/stripe-setup.mjs --allow-live
+   STRIPE_SECRET_KEY=<live key> CANEOS_ALLOW_LIVE=1 node scripts/stripe-setup.mjs --live
+   (The legacy pair `--allow-live` + `CONFIRM_LIVE_STRIPE=YES` still works. Live keys are refused without both a flag and an env confirmation. Restricted `rk_live_` keys are accepted under the same rule.)
+   In live mode the script applies the LIVE portal policy from launch-spec 1.4/2.2, not the sandbox portal: proration off, cancel at period end, and plan switching plus quantity changes OFF, because the portal API cannot limit switching to downgrades or quantity changes to decreases. Upgrades and seat additions go through our account API.
    ```
 3. Using Stripe API version 2025-02-24.acacia, register the **live** Stripe webhook endpoint `https://timely-manatee-135d41.netlify.app/api/webhook` with the same 9 events above.
 4. Update Netlify env vars on `timely-manatee-135d41` to live values:
@@ -72,3 +74,12 @@ Porkbun DNS records for Resend on cane.capital (preserve these existing records)
 | TXT | `resend._domainkey.os` | `p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCcpHq3N0cZOyCLpQ6lQvLL+59fSkcpIKrI4+wsQx7jPb3D09z3AQndqXamISLutsvOsJJLNjxzHc6glDrsnGDaegYziAwyfC/a7ocioTr6O1NyZbfqy3sT5Sd/vaieAaC4wk0v1mTivIJHlUOIaibULvWY3s21apB61xI9aMPznQIDAQAB` |
 | CNAME | `rsend.os` | `rsend.forge.rmta.net` |
 | CNAME | `send.os` | `send.forge.rmta.net` |
+
+## Stage 1 status (Jan 1, 2027, ~1:10 AM CT) — live objects prepared, site NOT flipped
+
+- Live catalog created on acct_1UpwPxFRjauoVXJS (6 products, 12 USD tax-exclusive prices, same lookup keys as the sandbox). Ids: `/home/box/shared/secrets/caneos-live-ids.json`.
+- Live portal `bpc_1Uszw7FRjauoVXJS6nLL401t`: plan switching off, quantity changes off, proration off, cancel at period end.
+- Live webhook `we_1UszwRFRjauoVXJS2VUhzBPe` (API 2025-02-24.acacia, 9 events). Signing secret: `/home/box/shared/secrets/caneos-stripe-live-whsec` (mode 600).
+- Live Stripe Tax active: head office Austin, TX, US 78703; default tax behavior exclusive; 0 registrations (UK VAT still needs Alan).
+- Netlify env is still TEST. PURCHASE_LIVE is still false.
+- Stage 2 (not run): `node scripts/go-live-flip.mjs --dry-run` lists the Blob cleanup. `CANEOS_CONFIRM_GO_LIVE=1 node scripts/go-live-flip.mjs --execute` runs the full flip and smoke check. Rollback: `CANEOS_CONFIRM_GO_LIVE=1 scripts/go-live-rollback.sh` (add `--restore-blobs` to restore removed Blob records). Test env backup for rollback: `/home/box/shared/secrets/caneos-netlify-test-env-backup.json` (mode 600).

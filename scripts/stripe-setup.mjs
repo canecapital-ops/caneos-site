@@ -4,29 +4,49 @@
  * and Stripe Customer Portal configuration.
  *
  * Safety: REFUSES to run unless STRIPE_SECRET_KEY starts with sk_test_
- * (unless BOTH --allow-live and CONFIRM_LIVE_STRIPE=YES are explicitly set for go-live).
+ * Live keys (sk_live_ or restricted rk_live_) run only when BOTH an explicit live flag
+ * (--live, or the legacy --allow-live) AND an explicit live env confirmation
+ * (CANEOS_ALLOW_LIVE=1, or the legacy CONFIRM_LIVE_STRIPE=YES) are set.
  */
 import Stripe from 'stripe';
+import { pathToFileURL } from 'node:url';
 import { PLANS, ADDONS } from '../netlify/lib/plans.mjs';
 
-const args = process.argv.slice(2);
-const allowLive = args.includes('--allow-live') && process.env.CONFIRM_LIVE_STRIPE === 'YES';
+export function isLiveKey(key) {
+  return key.startsWith('sk_live_') || key.startsWith('rk_live_');
+}
 
+/**
+ * Returns { ok, mode, reason }. Pure function so the guard can be unit-tested.
+ */
+export function checkStripeKeyAllowed(key, args = [], env = {}) {
+  if (!key) return { ok: false, mode: null, reason: 'ERROR: STRIPE_SECRET_KEY is not set.' };
+  if (key.startsWith('sk_test_')) return { ok: true, mode: 'test', reason: null };
+  if (!isLiveKey(key)) {
+    return { ok: false, mode: null, reason: 'ERROR: STRIPE_SECRET_KEY must start with sk_test_, sk_live_ or rk_live_.' };
+  }
+  const flag = args.includes('--live') || args.includes('--allow-live');
+  const confirm = env.CANEOS_ALLOW_LIVE === '1' || env.CONFIRM_LIVE_STRIPE === 'YES';
+  if (!flag || !confirm) {
+    return {
+      ok: false,
+      mode: 'live',
+      reason: 'REFUSED: STRIPE_SECRET_KEY is a LIVE key. Live mode requires BOTH --live and CANEOS_ALLOW_LIVE=1. This script refuses live keys by default.',
+    };
+  }
+  return { ok: true, mode: 'live', reason: null };
+}
+
+const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+const args = process.argv.slice(2);
 const key = process.env.STRIPE_SECRET_KEY || '';
-if (!key) {
-  console.error('ERROR: STRIPE_SECRET_KEY is not set.');
+const guard = checkStripeKeyAllowed(key, args, process.env);
+if (invokedDirectly && !guard.ok) {
+  console.error(guard.reason);
   process.exit(1);
 }
-if (!key.startsWith('sk_test_')) {
-  if (!allowLive) {
-    console.error('REFUSED: STRIPE_SECRET_KEY does not start with sk_test_. This script refuses non-test keys by default.');
-    process.exit(1);
-  }
-  if (!key.startsWith('sk_live_')) {
-    console.error('ERROR: STRIPE_SECRET_KEY must start with sk_test_ or sk_live_.');
-    process.exit(1);
-  }
-  console.log('WARNING: Running in LIVE mode (--allow-live + CONFIRM_LIVE_STRIPE=YES).');
+if (invokedDirectly && guard.mode === 'live') {
+  console.log('WARNING: Running in LIVE mode (explicit --live + CANEOS_ALLOW_LIVE=1).');
 }
 
 const opts = { apiVersion: '2025-02-24.acacia' };
@@ -36,13 +56,19 @@ if (process.env.STRIPE_API_BASE) {
   opts.port = u.port ? Number(u.port) : (u.protocol === 'https:' ? 443 : 80);
   opts.protocol = u.protocol.replace(':', '');
 }
-const stripe = new Stripe(key, opts);
+// Constructed lazily so importing this module for unit tests never needs a key.
+let stripe = null;
+function client() {
+  if (!stripe) stripe = new Stripe(key, opts);
+  return stripe;
+}
 
 async function ensureProduct({ slug, name, description, metadata }) {
-  const existing = await stripe.products.list({ active: true, limit: 100 });
-  const match = existing.data.find((p) => p.metadata?.caneos_slug === slug);
+  const existing = await client().products.list({ limit: 100 }).autoPagingToArray({ limit: 1000 });
+  const match = existing.find((p) => p.metadata?.caneos_slug === slug && p.active)
+    || existing.find((p) => p.metadata?.caneos_slug === slug);
   if (match) return { product: match, created: false };
-  const product = await stripe.products.create({
+  const product = await client().products.create({
     name,
     description,
     tax_code: 'txcd_10103001', // Software as a Service (SaaS) - business / personal
@@ -52,10 +78,20 @@ async function ensureProduct({ slug, name, description, metadata }) {
 }
 
 async function ensurePrice({ productId, lookupKey, unitAmount, interval, nickname, metadata }) {
-  const existing = await stripe.prices.list({ lookup_keys: [lookupKey], active: true, limit: 5 });
+  const existing = await client().prices.list({ lookup_keys: [lookupKey], limit: 5 });
   const match = existing.data.find((p) => p.lookup_key === lookupKey);
-  if (match) return { price: match, created: false };
-  const price = await stripe.prices.create({
+  if (match) {
+    const problems = [];
+    if (!match.active) problems.push('inactive');
+    if (match.currency !== 'usd') problems.push('currency=' + match.currency);
+    if (match.unit_amount !== unitAmount) problems.push('unit_amount=' + match.unit_amount);
+    if (match.recurring?.interval !== interval) problems.push('interval=' + match.recurring?.interval);
+    if (match.tax_behavior !== 'exclusive') problems.push('tax_behavior=' + match.tax_behavior);
+    if (match.product !== productId) problems.push('product=' + match.product);
+    if (problems.length) throw new Error('Existing price for ' + lookupKey + ' (' + match.id + ') does not match Pricing v2: ' + problems.join(', ') + '. Not duplicating; fix manually.');
+    return { price: match, created: false };
+  }
+  const price = await client().prices.create({
     product: productId,
     currency: 'usd',
     unit_amount: unitAmount,
@@ -69,7 +105,7 @@ async function ensurePrice({ productId, lookupKey, unitAmount, interval, nicknam
 }
 
 async function main() {
-  const mode = key.startsWith('sk_live_') ? 'live' : 'test';
+  const mode = guard.mode;
   const summary = { mode, products: {}, prices: {}, portal_configuration_id: null };
 
   const portalProducts = [];
@@ -136,10 +172,59 @@ async function main() {
   }
 
   // Idempotently ensure Customer Portal configuration
-  const existingPortals = await stripe.billingPortal.configurations.list({ active: true, limit: 20 });
+  const existingPortals = await client().billingPortal.configurations.list({ active: true, limit: 20 });
   let portal = existingPortals.data.find((c) => c.metadata?.caneos_portal === 'v1');
+  const portalClient = new Stripe(key, { ...opts, apiVersion: Stripe.API_VERSION });
+  if (mode === 'live') {
+    // LIVE portal follows /workspace/playbook/launch-spec.md sections 1.4 and 2.2 (Playbook audit, Jan 1 2027):
+    // proration OFF; cancel at period end; plan switching limited to downgrades scheduled at period end.
+    // The portal API cannot restrict plan switches to downgrades only (schedule_at_period_end only delays
+    // downgrades; upgrades would still apply immediately), and it cannot restrict quantity changes to
+    // decreases only. So plan switching AND quantity changes are OFF in the live portal. Upgrades and
+    // seat/add-on additions go through our own account API.
+    const livePortal = {
+      business_profile: {
+        headline: 'Manage your CaneOS plan',
+        privacy_policy_url: 'https://www.os.cane.capital/privacy/',
+        terms_of_service_url: 'https://www.os.cane.capital/terms/',
+      },
+      default_return_url: 'https://www.os.cane.capital/account/',
+      features: {
+        customer_update: {
+          enabled: true,
+          // Email is the sign-in identity; changes go through support.
+          allowed_updates: ['name', 'address', 'tax_id'],
+        },
+        invoice_history: { enabled: true },
+        payment_method_update: { enabled: true },
+        subscription_cancel: {
+          enabled: true,
+          mode: 'at_period_end',
+          proration_behavior: 'none',
+          cancellation_reason: {
+            enabled: true,
+            options: ['too_expensive', 'missing_features', 'switched_service', 'unused', 'other'],
+          },
+        },
+        subscription_update: {
+          enabled: false,
+          default_allowed_updates: [],
+          proration_behavior: 'none',
+        },
+      },
+      metadata: { caneos_portal: 'v1', caneos_portal_policy: 'live_no_plan_switching_v2' },
+    };
+    if (!portal) {
+      portal = await portalClient.billingPortal.configurations.create(livePortal);
+      summary.portal_created = true;
+    } else {
+      portal = await portalClient.billingPortal.configurations.update(portal.id, livePortal);
+      summary.portal_created = false;
+    }
+    summary.portal_policy = 'live: plan switching off, quantity changes off, proration off, cancel at period end';
+  } else {
   if (!portal) {
-    portal = await stripe.billingPortal.configurations.create({
+    portal = await client().billingPortal.configurations.create({
       business_profile: {
         headline: 'Manage your CaneOS subscription',
         privacy_policy_url: 'https://www.os.cane.capital/privacy/',
@@ -172,7 +257,6 @@ async function main() {
     });
   }
   // Apply to both new and existing configurations. This setting uses a newer Stripe API version.
-  const portalClient = new Stripe(key, { ...opts, apiVersion: Stripe.API_VERSION });
   await portalClient.billingPortal.configurations.update(portal.id, {
     features: {
       subscription_update: {
@@ -181,12 +265,15 @@ async function main() {
       },
     },
   });
+  }
   summary.portal_configuration_id = portal.id;
 
   console.log(JSON.stringify(summary, null, 2));
 }
 
-main().catch((err) => {
-  console.error('stripe-setup failed:', err?.message || err);
-  process.exit(1);
-});
+if (invokedDirectly) {
+  main().catch((err) => {
+    console.error('stripe-setup failed:', err?.message || err);
+    process.exit(1);
+  });
+}
