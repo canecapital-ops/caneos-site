@@ -154,9 +154,9 @@ export async function sendSetupEmail({ to, tier, access, subscriberKey, accountU
     "3. Talk to your Chief of Staff in plain words, as it manages everything across all your bots. Monthly updates arrive automatically from there with new skills and capabilities added all the time.",
     '',
     'New to Grok Bot?',
-    'Step 1: Download Grok Bot and sign in.',
+    'Step 1: Download Grok Bot and Sign-In.',
     'Get Grok Bot: https://grok.com/refer/bot?code=TEPPBZZ7KFBX',
-    'We earn a credit if you sign up through this link.',
+    'We earn a credit if you Sign-Up through this link.',
     'Step 2: Start your CaneOS free trial from the Pricing Page (https://www.os.cane.capital/pricing/).',
     "Step 3: Install CaneOS with your key using the install steps under \"Already have Grok Bot?\" https://www.os.cane.capital/account/#already-have-grok-bot",
     '',
@@ -175,7 +175,7 @@ export async function sendSetupEmail({ to, tier, access, subscriberKey, accountU
     'Phone setup steps for both iPhone and Android: https://www.os.cane.capital/help/directions/#path-a',
     '',
     'Full Directions: https://www.os.cane.capital/help/directions/',
-    'Need extra help? Full Directions, menu by menu, also arrive by email when you sign up.',
+    'Need extra help? Full Directions, menu by menu, also arrive by email when you Sign-Up.',
     '',
     'Manage your account, billing, or rotate your key anytime:',
     accountUrl,
@@ -206,9 +206,9 @@ export async function sendSetupEmail({ to, tier, access, subscriberKey, accountU
     </div>
     <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:4px;padding:16px;margin:0 0 20px;">
       <h2 style="margin:0 0 8px;font-size:16px;color:#0F172A;">New to Grok Bot?</h2>
-      <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#334155;"><strong>Step 1:</strong> Download Grok Bot and sign in.</p>
+      <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#334155;"><strong>Step 1:</strong> Download Grok Bot and Sign-In.</p>
       <p style="margin:0 0 4px;"><a href="https://grok.com/refer/bot?code=TEPPBZZ7KFBX" target="_blank" rel="sponsored nofollow noopener" style="display:inline-block;background:#FFFFFF;color:#004C99;border:1px solid #0066CC;text-decoration:none;font-weight:600;font-size:14px;line-height:20px;padding:12px 20px;border-radius:4px;">Get Grok Bot</a></p>
-      <p style="margin:0 0 12px;font-size:12px;line-height:1.6;color:#334155;">We earn a credit if you sign up through this link.</p>
+      <p style="margin:0 0 12px;font-size:12px;line-height:1.6;color:#334155;">We earn a credit if you Sign-Up through this link.</p>
       <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#334155;"><strong>Step 2:</strong> Start your CaneOS free trial from the <a href="https://www.os.cane.capital/pricing/">Pricing Page</a>.</p>
       <p style="margin:0;font-size:14px;line-height:1.6;color:#334155;"><strong>Step 3:</strong> Install CaneOS with your key using the install steps under <a href="https://www.os.cane.capital/account/#already-have-grok-bot">"Already have Grok Bot?"</a></p>
     </div>
@@ -231,7 +231,7 @@ export async function sendSetupEmail({ to, tier, access, subscriberKey, accountU
     </div>
     <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:4px;padding:16px;margin:0 0 20px;">
       <h2 style="margin:0 0 8px;font-size:16px;color:#0F172A;">Full Directions</h2>
-      <p style="margin:0;font-size:14px;line-height:1.6;color:#334155;">Need extra help? <a href="https://www.os.cane.capital/help/directions/" style="color:#0066CC;">Full Directions</a>, menu by menu, also arrive by email when you sign up.</p>
+      <p style="margin:0;font-size:14px;line-height:1.6;color:#334155;">Need extra help? <a href="https://www.os.cane.capital/help/directions/" style="color:#0066CC;">Full Directions</a>, menu by menu, also arrive by email when you Sign-Up.</p>
     </div>
     <p style="margin:0 0 20px;">
       <a href="${escapeHtml(accountUrl)}" style="display:inline-block;background:#0066CC;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:4px;">Open My Account</a>
@@ -244,9 +244,9 @@ export async function sendSetupEmail({ to, tier, access, subscriberKey, accountU
 }
 
 export async function sendMagicLinkEmail({ to, magicUrl, expiresMinutes = 15 }) {
-  const subject = 'Your CaneOS sign-in link';
+  const subject = 'Your CaneOS Sign-In link';
   const text = [
-    'Use this one-time link to sign in to your CaneOS account:',
+    'Use this one-time link to Sign-In to your CaneOS account:',
     magicUrl,
     '',
     'This link expires in ' + expiresMinutes + ' minutes and can only be used once.',
@@ -260,10 +260,10 @@ export async function sendMagicLinkEmail({ to, magicUrl, expiresMinutes = 15 }) 
 <html><body style="margin:0;padding:24px;background:#F4F8FC;font-family:Inter,system-ui,-apple-system,sans-serif;color:#0F172A;">
   <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E2E8F0;border-top:3px solid #0066CC;border-radius:4px;padding:28px;">
     <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#0066CC;font-weight:700;">CaneOS Account Sign-In</p>
-    <h1 style="margin:0 0 12px;font-size:22px;line-height:1.25;color:#0F172A;">Sign in to CaneOS</h1>
+    <h1 style="margin:0 0 12px;font-size:22px;line-height:1.25;color:#0F172A;">Sign-In to CaneOS</h1>
     <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#334155;">Click the button below to open your CaneOS account. This link expires in ${expiresMinutes} minutes and works once.</p>
     <p style="margin:0 0 20px;">
-      <a href="${escapeHtml(magicUrl)}" style="display:inline-block;background:#0066CC;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:4px;">Sign In to My Account</a>
+      <a href="${escapeHtml(magicUrl)}" style="display:inline-block;background:#0066CC;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:4px;">Sign-In to My Account</a>
     </p>
     <p style="margin:0 0 12px;font-size:12px;color:#64748B;word-break:break-all;">Or copy this link: ${escapeHtml(magicUrl)}</p>
     <p style="margin:0;font-size:12px;color:#64748B;">If you did not request this email, you can ignore it. Support: support@cane.capital</p>

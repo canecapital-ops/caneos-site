@@ -17,8 +17,8 @@ export default async function handler(req) {
   if (!res.ok) {
     return jsonResponse(req, 401, {
       error: res.reason === 'expired'
-        ? 'That sign-in link has expired. Request a new link below.'
-        : 'That sign-in link is invalid or has already been used. Request a new link below.',
+        ? 'That Sign-In link has expired. Request a new link below.'
+        : 'That Sign-In link is invalid or has already been used. Request a new link below.',
       reason: res.reason,
     });
   }

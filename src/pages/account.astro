@@ -7,7 +7,7 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <BaseLayout
   title="My Account — CaneOS"
-  description="Sign in to manage your CaneOS plan, subscriber key, install steps, and billing."
+  description="Sign-In to manage your CaneOS plan, subscriber key, install steps, and billing."
   canonicalPath="account/"
   noindex={true}
   adsTags={true}
@@ -17,7 +17,7 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       <p class="eyebrow">CaneOS Subscriber Portal</p>
       <h1 style="margin-bottom:8px;">My account</h1>
       <p class="hero-sub" style="margin-bottom:0;">
-        Sign in with a one-time email link. No passwords to remember.
+        Sign-In with a one-time email link. No passwords to remember.
       </p>
     </div>
   </section>
@@ -28,8 +28,8 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
       <!-- Signed-out state: Magic-link sign-in & account recovery -->
       <div id="signed-out-panel" class="form-panel" style="max-width:560px;">
-        <p class="eyebrow">Passwordless sign-in &amp; account recovery</p>
-        <h2 style="margin-bottom:8px;">Get a one-time sign-in link</h2>
+        <p class="eyebrow">Passwordless Sign-In &amp; account recovery</p>
+        <h2 style="margin-bottom:8px;">Get a one-time Sign-In link</h2>
         <p style="margin-bottom:20px;color:#334155;">
           Enter the billing email address on your CaneOS subscription. We will email you a single-use link valid for 15 minutes.
         </p>
@@ -50,7 +50,7 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           <p class="form-msg" id="magic-link-msg" role="status" aria-live="polite"></p>
         </form>
         <p class="fine-print" style="margin-top:16px;">
-          Lost access or need to recover your account? Request a fresh sign-in link to your billing email above, or contact <a href="mailto:support@cane.capital">support@cane.capital</a> (most answers arrive within one business day).
+          Lost access or need to recover your account? Request a fresh Sign-In link to your billing email above, or contact <a href="mailto:support@cane.capital">support@cane.capital</a> (most answers arrive within one business day).
         </p>
       </div>
 
@@ -142,7 +142,7 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           <h2 style="margin-bottom:12px;">Install CaneOS in Grok Bot</h2>
           <ol style="margin:0 0 16px;padding-left:20px;line-height:1.7;color:#334155;">
             <li>Save your subscriber key in your Grok Bot Vault as an environment secret. Never paste your key directly into a skill file.</li>
-            <li>Install the CaneOS stub skills once. Your local safety guardrails stay locked on your side so remote updates can never widen spending, sending, or login permissions.</li>
+            <li>Install the CaneOS stub skills once. Your local safety guardrails stay locked on your side so remote updates can never widen spending, sending, or Sign-In permissions.</li>
             <li>Whenever a skill runs, it automatically loads the latest signed CaneOS instructions using your subscriber key and keeps a cached last-good copy on your device.</li>
             <li>Talk to your Chief of Staff in plain words. Monthly content updates arrive automatically.</li>
           </ol>
@@ -223,7 +223,7 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     async function init() {
       const params = new URLSearchParams(window.location.search);
       if (params.get('checkout') === 'success') {
-        showAlert('Trial started. Check your email for your one-time setup link and subscriber key, or request a sign-in link below.');
+        showAlert('Trial started. Check your email for your one-time setup link and subscriber key, or request a Sign-In link below.');
       }
       const token = params.get('token');
       if (token) {
@@ -238,10 +238,10 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           });
           const data = await res.json();
           if (!res.ok) {
-            showAlert(data.error || 'That sign-in link could not be verified.');
+            showAlert(data.error || 'That Sign-In link could not be verified.');
           }
         } catch (_err) {
-          showAlert('Could not verify your sign-in link right now. Please try again.');
+          showAlert('Could not verify your Sign-In link right now. Please try again.');
         }
       }
       await loadAccount();
@@ -255,7 +255,7 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         return;
       }
       magicBtn.disabled = true;
-      magicMsg.textContent = 'Sending sign-in link...';
+      magicMsg.textContent = 'Sending Sign-In link...';
       try {
         const res = await fetch(API_BASE + '/auth/request-link', {
           method: 'POST',
@@ -264,9 +264,9 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           body: JSON.stringify({ email: email }),
         });
         const data = await res.json();
-        magicMsg.textContent = data.message || data.error || 'Check your email for your sign-in link.';
+        magicMsg.textContent = data.message || data.error || 'Check your email for your Sign-In link.';
       } catch (_err) {
-        magicMsg.textContent = 'Could not reach the sign-in server. Please try again.';
+        magicMsg.textContent = 'Could not reach the Sign-In server. Please try again.';
       } finally {
         magicBtn.disabled = false;
       }

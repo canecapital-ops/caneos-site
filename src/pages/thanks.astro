@@ -5,13 +5,13 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <BaseLayout
   title="Thank you — CaneOS"
-  description="Your CaneOS signup was received."
+  description="Your CaneOS Sign-Up was received."
   canonicalPath="/thanks/"
 >
   <section class="section section-tint">
     <div class="container prose">
       <p class="eyebrow">CaneOS</p>
-      <h1 id="thanks-title">Thank you. We received your signup.</h1>
+      <h1 id="thanks-title">Thank you. We received your Sign-Up.</h1>
       <p id="thanks-text">We saved the email address you submitted. {PURCHASE_LIVE ? "You can start a 14-day free trial on our Pricing Page." : "CaneOS is not yet available for purchase."}</p>
       <a class="btn btn-primary" href={B}>Back to CaneOS</a>
     </div>
@@ -22,7 +22,7 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     var title = document.getElementById('thanks-title');
     var text = document.getElementById('thanks-text');
     if (location.hash === '#waitlist') {
-      title.textContent = PURCHASE_LIVE ? "Thank you. We received your signup." : "You're on the CaneOS waitlist.";
+      title.textContent = PURCHASE_LIVE ? "Thank you. We received your Sign-Up." : "You're on the CaneOS waitlist.";
       text.textContent = PURCHASE_LIVE ? "14-day free trials are now open. You can choose a plan on our Pricing Page." : "We'll email you when 14-day free trials open. CaneOS is not yet available for purchase.";
     } else if (location.hash === '#newsletter') {
       title.textContent = "You're on the list for the free monthly CaneOS newsletter.";

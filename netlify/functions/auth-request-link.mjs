@@ -30,7 +30,7 @@ export default async function handler(req) {
   // Always return generic success to avoid email enumeration
   return jsonResponse(req, 200, {
     ok: true,
-    message: 'If an account exists for that email, a one-time sign-in link has been sent. It expires in 15 minutes.',
+    message: 'If an account exists for that email, a one-time Sign-In link has been sent. It expires in 15 minutes.',
   });
 }
 
