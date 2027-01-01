@@ -13,7 +13,7 @@ function getProvider() {
   return (process.env.EMAIL_PROVIDER || 'test').toLowerCase();
 }
 
-export async function sendEmail({ to, subject, text, html, kind = 'transactional', meta = {} }) {
+export async function sendEmail({ to, subject, text, html, kind = 'transactional', meta = {}, idempotencyKey = null }) {
   const provider = getProvider();
   const from = process.env.EMAIL_FROM || 'CaneOS <support@cane.capital>';
   const id = 'email_' + Date.now() + '_' + crypto.randomBytes(6).toString('hex');
@@ -26,6 +26,7 @@ export async function sendEmail({ to, subject, text, html, kind = 'transactional
       headers: {
         Authorization: 'Bearer ' + apiKey,
         'Content-Type': 'application/json',
+        ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
       },
       body: JSON.stringify({ from, to: [to], subject, text, html, ...(process.env.EMAIL_REPLY_TO ? { reply_to: process.env.EMAIL_REPLY_TO } : {}) }),
     });

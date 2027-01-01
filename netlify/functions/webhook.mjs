@@ -26,7 +26,7 @@ export default async function handler(req) {
   }
 
   try {
-    const outcome = await handleStripeEvent(event, { requireBillingCountry: true });
+    const outcome = await handleStripeEvent(event, { requireBillingCountry: true, checkCurrent: event.livemode === true });
     return jsonResponse(req, 200, { received: true, ...outcome });
   } catch (err) {
     return jsonResponse(req, 500, { error: err?.message || 'Webhook processing error' });

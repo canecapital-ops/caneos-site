@@ -17,6 +17,8 @@ Use this checklist when Alan approves flipping CaneOS from waitlist to live self
    - `customer.subscription.deleted`
    - `invoice.paid`
    - `invoice.payment_failed`
+   - `customer.subscription.trial_will_end`
+   - `invoice.upcoming`
    - `charge.refunded`
    - `radar.early_fraud_warning.created`
    - `charge.dispute.created`
@@ -38,7 +40,7 @@ Use this checklist when Alan approves flipping CaneOS from waitlist to live self
    (The legacy pair `--allow-live` + `CONFIRM_LIVE_STRIPE=YES` still works. Live keys are refused without both a flag and an env confirmation. Restricted `rk_live_` keys are accepted under the same rule.)
    In live mode the script applies the LIVE portal policy from launch-spec 1.4/2.2, not the sandbox portal: proration off, cancel at period end, and plan switching plus quantity changes OFF, because the portal API cannot limit switching to downgrades or quantity changes to decreases. Upgrades and seat additions go through our account API.
    ```
-3. Using Stripe API version 2025-02-24.acacia, register the **live** Stripe webhook endpoint `https://timely-manatee-135d41.netlify.app/api/webhook` with the same 9 events above.
+3. Using Stripe API version 2025-02-24.acacia, register the **live** Stripe webhook endpoint `https://timely-manatee-135d41.netlify.app/api/webhook` with the same 11 events above.
 4. Update Netlify env vars on `timely-manatee-135d41` to live values:
    - `STRIPE_SECRET_KEY=sk_live_...`
    - `STRIPE_WEBHOOK_SECRET=whsec_...` (live endpoint secret)
@@ -60,6 +62,10 @@ Use this checklist when Alan approves flipping CaneOS from waitlist to live self
 3. Deploy `dist/` to `gh-pages` and push `main`.
 4. Run `node /workspace/cane-capital/properties/ops/prelaunch-check.mjs --urls https://www.os.cane.capital/,https://www.os.cane.capital/pricing/` and `node /workspace/cane-capital/properties/ops/revenue-health-check.mjs`.
 5. Run one real $1/trial smoke check and verify key issuance, email delivery, `/account/`, and Customer Portal cancel.
+
+## Billing reminder emails (Resend)
+
+The hourly Netlify scheduled function billing-reminders sends a trial reminder 7 days before the trial ends and an annual renewal reminder 30 days before each annual renewal. customer.subscription.trial_will_end and invoice.upcoming are deduplicated fallbacks. Each invoice.payment_failed attempt sends a customer email; Stripe itself performs payment retries according to Dashboard Billing settings. Comp, monitoring and test-seed records are excluded, as are canceled subscriptions and subscriptions scheduled to cancel before the next charge. Delivery records are stored in the caneos-billing-reminders Blob store.
 
 ## Transactional email (Resend)
 

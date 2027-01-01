@@ -6,6 +6,7 @@ import { extractTierAndAddonsFromItems, isBillingCountryAllowed } from './plans.
 import { withAttribution } from './attribution.mjs';
 import { sendSetupEmail } from './email.mjs';
 import { createStripeClient, getStripeMode } from './stripe-client.mjs';
+import { handleAdvanceReminderEvent, sendFailedPaymentEmail } from './billing-reminders.mjs';
 
 function normEmail(email) {
   return String(email || '').trim().toLowerCase();
@@ -296,8 +297,12 @@ export async function handleStripeEvent(event, opts = {}) {
         ...existing,
         status: 'past_due',
       });
-      result = { handled: true, type: event.type, event_id: event.id, subscriber: sub };
+      const reminder = await sendFailedPaymentEmail(event, opts);
+      result = { handled: true, type: event.type, event_id: event.id, subscriber: sub, reminder };
     }
+  } else if (event.type === 'customer.subscription.trial_will_end' || event.type === 'invoice.upcoming') {
+    const reminder = await handleAdvanceReminderEvent(event, opts);
+    result = { handled: true, type: event.type, event_id: event.id, reminder };
   } else if (event.type === 'customer.subscription.deleted') {
     const customerId = typeof obj.customer === 'string' ? obj.customer : obj.customer?.id;
     const existing = await getSubscriberByCustomer(customerId);
