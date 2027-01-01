@@ -768,3 +768,64 @@ tr:last-child td {
     gap: 16px;
   }
 }
+
+.trust-lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  list-style: none;
+  margin: 16px 0;
+  padding: 0;
+  color: #334155;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.trust-lines li {
+  margin: 0;
+  padding: 0;
+}
+.steps {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+}
+.steps p, .swagger-section p {
+  margin-bottom: 0;
+}
+.swagger-section {
+  margin: 32px 0;
+}
+.swagger-section .card-title {
+  margin-bottom: 8px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+.video-slot {
+  max-width: 960px;
+  margin: 24px 0 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.video-slot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.video-slot figcaption {
+  padding: 12px 16px;
+  border-top: 1px solid #e2e8f0;
+  color: #334155;
+  font-weight: 500;
+}
+.contact-email {
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.contact-email a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

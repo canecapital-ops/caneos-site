@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NewsletterStrip from '../components/NewsletterStrip.astro';
+import TrustLines from '../components/TrustLines.astro';
 
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
@@ -10,7 +11,7 @@ const orgSchema = {
   name: 'CaneOS',
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Grok Bot',
-  description: 'The operating system for your AI team. Preloaded with company-building rules from Alan S. Knitowski, serial founder, investor, former Nasdaq CEO and father of 7, six bots, safety rules, and monthly updates.',
+  description: 'The operating system for your AI team. Preloaded with company-building rules from Alan S. Knitowski, former Nasdaq CEO, serial founder, investor and father of 7, six bots, safety rules, and monthly updates.',
   url: 'https://www.os.cane.capital/',
   publisher: {
     '@type': 'Organization',
@@ -21,7 +22,7 @@ const orgSchema = {
 ---
 <BaseLayout
   title="CaneOS — The Operating System for Your AI Team"
-  description="A whole AI team, preloaded with rules from Alan S. Knitowski, serial founder, investor, former Nasdaq CEO and father of 7. Six bots, safety rules, and monthly updates. Join the waitlist."
+  description="A whole AI team, preloaded with rules from Alan S. Knitowski, former Nasdaq CEO, serial founder, investor and father of 7. Six bots, safety rules, and monthly updates. Join the waitlist."
   canonicalPath="/"
   schemas={[orgSchema]}
 >
@@ -29,7 +30,7 @@ const orgSchema = {
     <div class="container hero-grid">
       <div>
         <p class="eyebrow">CaneOS &middot; The operating system for your AI team</p>
-        <h1>A whole AI team, preloaded with rules from Alan S. Knitowski, serial founder, investor, former Nasdaq CEO and father of 7.</h1>
+        <h1>A whole AI team, preloaded with rules from Alan S. Knitowski, former Nasdaq CEO, serial founder, investor and father of 7.</h1>
         <p class="hero-sub">
           Get a Chief of Staff bot and five specialist bots. Every bot has safety rules. Entrepreneur and Executive add a Funding Sources Directory. CaneOS gets better every month.
         </p>
@@ -37,6 +38,7 @@ const orgSchema = {
           <a href={B + 'pricing/'} class="btn btn-primary">Join the waitlist / start free trial soon</a>
           <a href="#newsletter" class="btn btn-secondary">Get the free newsletter</a>
         </div>
+        <TrustLines />
         <p class="hero-note">
           <strong>Early access waitlist open.</strong> CaneOS is not yet available for purchase. Self-serve plans and 14-day free trials open at launch for adults 18+ in the United States.
         </p>
@@ -52,6 +54,27 @@ const orgSchema = {
         />
         <p class="hero-caption">CaneOS runs in Grok Bot. Install once, and your bots stay updated every month.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="how-it-works">
+    <div class="container">
+      <h2>How it works</h2>
+      <ol class="grid-3 steps">
+        <li class="card"><span class="eyebrow">Step 1</span><p>Choose a plan and start your 14-day trial.</p></li>
+        <li class="card"><span class="eyebrow">Step 2</span><p>Install CaneOS in your Grok Bot in a few minutes.</p></li>
+        <li class="card"><span class="eyebrow">Step 3</span><p>Talk to your Chief of Staff in plain words, and your team updates itself every month.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-subtle" id="video">
+    <div class="container">
+      <h2>CaneOS in 30 seconds</h2>
+      <figure class="video-slot">
+        <img src={B + 'caneos-video-poster.webp'} width="1280" height="720" alt="Illustrated CaneOS spokesman in a pink shirt and cream pants" />
+        <figcaption>Video coming soon</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -160,6 +183,7 @@ const orgSchema = {
       <div style="margin-top:24px;">
         <a href={B + 'pricing/'} class="btn btn-primary">Compare all 4 plans &amp; join the waitlist</a>
       </div>
+      <TrustLines />
     </div>
   </section>
 
@@ -223,6 +247,7 @@ const orgSchema = {
         <a href={B + 'help/'} class="btn btn-secondary">Read all Help &amp; FAQ</a>
         <a href={B + 'pricing/'} class="btn btn-primary">Join the waitlist / start free trial soon</a>
       </div>
+      <TrustLines />
     </div>
   </section>
 
@@ -232,7 +257,7 @@ const orgSchema = {
       <div>
         <p class="eyebrow">About</p>
         <h2>Alan S. Knitowski</h2>
-        <p>Alan S. Knitowski, serial founder, investor, former Nasdaq CEO and father of 7.</p>
+        <p>Alan S. Knitowski, former Nasdaq CEO, serial founder, investor and father of 7.</p>
         <a class="btn btn-secondary" href={B + 'about/'}>Read about Alan S. Knitowski</a>
       </div>
     </div>

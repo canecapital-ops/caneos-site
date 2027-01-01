@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NewsletterStrip from '../components/NewsletterStrip.astro';
+import TrustLines from '../components/TrustLines.astro';
 
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const endpoint = 'https://timely-manatee-135d41.netlify.app/';
@@ -29,6 +30,8 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
 
       <p class="fine-print" style="margin:0 0 20px;">Yearly plans give you 2 months free: you pay 10 times the monthly price for a full year.</p>
 
+      <TrustLines />
+
       <div class="grid-4" id="plan-grid">
         <!-- 1. Individual -->
         <article class="plan-card" data-plan="CaneOS Individual">
@@ -41,7 +44,7 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
             <p class="plan-lead">Includes:</p>
             <ul class="plan-list">
               <li>Personal bots: a Chief of Staff plus Household, Travel, Health, Shopping, and Finance</li>
-              <li>Rules for setting priorities and making decisions, from Alan S. Knitowski, serial founder, investor, former Nasdaq CEO and father of 7</li>
+              <li>Rules for setting priorities and making decisions, from Alan S. Knitowski, former Nasdaq CEO, serial founder, investor and father of 7</li>
               <li>Ready-to-use skills and setup guides (including the always-on computer skill and rule)</li>
               <li>Safety rules in every bot</li>
               <li>Monthly automatic updates</li>
@@ -126,6 +129,7 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
           </div>
         </article>
       </div>
+      <TrustLines />
 
       <p style="margin-top:20px;font-size:0.9375rem;">
         Higher plans include all features of lower plans. Each plan also has its own number of seats. All four plans will be self-serve online with no sales calls.
@@ -190,6 +194,7 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
             />
           </div>
           <button type="submit" class="btn btn-primary">Join the waitlist / start free trial soon</button>
+          <TrustLines />
           <p class="form-msg" id="wl-status" role="status" aria-live="polite"></p>
           <p class="fine-print">
             No payment or card is taken today. For adults 18+ in the United States. See our <a href={B + 'privacy/'}>Privacy Policy</a> and <a href={B + 'terms/'}>Terms of Service</a>.
