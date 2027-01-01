@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>CaneOS Forms Receiver</title>
+</head>
+<body>
+  <p>CaneOS static form capture receiver for www.os.cane.capital.</p>
+  <form name="caneos-waitlist" action="/submitted-waitlist.html" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+    <input type="hidden" name="form-name" value="caneos-waitlist" />
+    <input name="bot-field" />
+    <input name="email" type="email" />
+    <input name="plan" type="text" />
+    <input name="billing_period" type="text" />
+    <input name="source_page" type="text" />
+    <input name="consent_text_version" type="text" />
+    <input name="submitted_at" type="text" />
+  </form>
+  <form name="caneos-newsletter" action="/submitted-newsletter.html" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+    <input type="hidden" name="form-name" value="caneos-newsletter" />
+    <input name="bot-field" />
+    <input name="email" type="email" />
+    <input name="source_page" type="text" />
+    <input name="consent_text_version" type="text" />
+    <input name="submitted_at" type="text" />
+  </form>
+</body>
+</html>

@@ -1,0 +1,180 @@
+{
+  "timestamp": "2027-01-01T05:38:47.690Z",
+  "mode": "mock",
+  "summary": {
+    "pass": 11,
+    "fail": 0,
+    "skip": 5
+  },
+  "checks": [
+    {
+      "id": "api_health",
+      "name": "GET /api/health",
+      "status": "PASS",
+      "evidence": {
+        "ok": true,
+        "service": "caneos-api",
+        "stripe_mode": "test",
+        "stripe_configured": true,
+        "blobs_ok": true,
+        "store_mode": "memory",
+        "update_server_configured": true,
+        "email_provider": "test",
+        "timestamp": "2027-01-01T05:38:47.581Z"
+      }
+    },
+    {
+      "id": "successful_purchase",
+      "name": "Successful purchase (Checkout Session with 14-day trial + Stripe Tax + auto-renew consent)",
+      "status": "PASS",
+      "evidence": {
+        "status": 200,
+        "session_id": "cs_test_mock_1",
+        "url": "https://checkout.stripe.com/c/pay/cs_test_mock_1",
+        "mode": "test"
+      }
+    },
+    {
+      "id": "trial_start",
+      "name": "Trial start (access=core, status=active, key issued, setup email)",
+      "status": "PASS",
+      "evidence": {
+        "customer_id": "cus_e2e_001",
+        "subscription_id": "sub_e2e_001",
+        "access": "core",
+        "status": "active",
+        "paid_through": "2027-01-15T05:38:47.000Z",
+        "key_prefix": "cos_test_••••••••••••••••",
+        "setup_email_id": "email_1798781927615_08b9b820e16a"
+      }
+    },
+    {
+      "id": "playbook_key_upsert",
+      "name": "Key upsert to Playbook update server (HMAC-SHA256 verified)",
+      "status": "PASS",
+      "evidence": {
+        "upsert_count": 2,
+        "latest_body": {
+          "key_sha256": "5e9a92fb11229385aebbea711ca3d8eb417cea9e5b3a228778460df8e02d964f",
+          "tier": "individual",
+          "access": "core",
+          "status": "active",
+          "paid_through": "2027-01-15T05:38:47.000Z",
+          "customer_ref": "cus_e2e_001",
+          "addons": []
+        }
+      }
+    },
+    {
+      "id": "upgrade_immediate_proration",
+      "name": "Upgrade with immediate proration & first paid invoice (access=full, tier=entrepreneur)",
+      "status": "PASS",
+      "evidence": {
+        "tier": "entrepreneur",
+        "access": "full",
+        "paid_through": "2027-02-14T05:38:47.000Z"
+      }
+    },
+    {
+      "id": "downgrade_period_end",
+      "name": "Downgrade scheduled at period end (keeps current tier until period end)",
+      "status": "PASS",
+      "evidence": {
+        "current_tier": "entrepreneur",
+        "pending_downgrade_tier": "individual",
+        "paid_through": "2027-02-14T05:38:47.000Z"
+      }
+    },
+    {
+      "id": "declined_card",
+      "name": "Declined card (4000 0000 0000 0002 -> invoice.payment_failed -> status=past_due)",
+      "status": "PASS",
+      "evidence": {
+        "status": "past_due",
+        "paid_through": "2027-02-14T05:38:47.000Z"
+      }
+    },
+    {
+      "id": "cancel_subscription",
+      "name": "Cancel subscription (status=canceled, access until period end)",
+      "status": "PASS",
+      "evidence": {
+        "status": "canceled",
+        "paid_through": "2027-02-14T05:38:47.000Z"
+      }
+    },
+    {
+      "id": "magic_link_email",
+      "name": "Magic-link email sent, token extracted, single-use verified, HttpOnly cookie issued",
+      "status": "PASS",
+      "evidence": {
+        "email_id": "email_1798781927630_fcc7e4a6a395",
+        "cookie_httponly": true
+      }
+    },
+    {
+      "id": "account_page_flow",
+      "name": "Account page API (plan, one-time reveal, 409 on 2nd reveal, rotate key + DELETE old hash, Customer Portal)",
+      "status": "PASS",
+      "evidence": {
+        "plan": "CaneOS Entrepreneur",
+        "first_reveal_ok": true,
+        "second_reveal_status": 409,
+        "rotate_ok": true,
+        "playbook_delete_calls": 1,
+        "portal_url": "https://billing.stripe.com/p/session/bps_test_mock_2"
+      }
+    },
+    {
+      "id": "tax_us",
+      "name": "Stripe Tax calculation (US)",
+      "status": "SKIPPED",
+      "evidence": {
+        "reason": "Requires real Stripe test sandbox (sk_test_); mock Stripe server does not compute Stripe Tax."
+      }
+    },
+    {
+      "id": "tax_ca",
+      "name": "Stripe Tax calculation (CA)",
+      "status": "SKIPPED",
+      "evidence": {
+        "reason": "Requires real Stripe test sandbox (sk_test_); mock Stripe server does not compute Stripe Tax."
+      }
+    },
+    {
+      "id": "tax_gb",
+      "name": "Stripe Tax calculation (GB)",
+      "status": "SKIPPED",
+      "evidence": {
+        "reason": "Requires real Stripe test sandbox (sk_test_); mock Stripe server does not compute Stripe Tax."
+      }
+    },
+    {
+      "id": "tax_au",
+      "name": "Stripe Tax calculation (AU)",
+      "status": "SKIPPED",
+      "evidence": {
+        "reason": "Requires real Stripe test sandbox (sk_test_); mock Stripe server does not compute Stripe Tax."
+      }
+    },
+    {
+      "id": "tax_nz",
+      "name": "Stripe Tax calculation (NZ)",
+      "status": "SKIPPED",
+      "evidence": {
+        "reason": "Requires real Stripe test sandbox (sk_test_); mock Stripe server does not compute Stripe Tax."
+      }
+    },
+    {
+      "id": "forms_receiver",
+      "name": "Waitlist and newsletter Netlify forms endpoint",
+      "status": "PASS",
+      "evidence": {
+        "url": "https://timely-manatee-135d41.netlify.app/",
+        "status": 200,
+        "has_waitlist_form": true,
+        "has_newsletter_form": true
+      }
+    }
+  ]
+}

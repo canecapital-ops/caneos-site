@@ -1,5 +1,6 @@
 ---
 import '../styles/caneos.css';
+import { PURCHASE_LIVE } from '../config/purchase';
 
 interface Props {
   title: string;
@@ -59,7 +60,8 @@ const home = B;
           <a href={B + 'about/'}>About</a>
           <a href={B + 'help/'}>Help &amp; FAQ</a>
           <a href={B + 'contact/'}>Contact and Support</a>
-          <a href={B + 'pricing/#waitlist'} class="nav-cta">Join waitlist</a>
+          <a href={B + 'account/'}>Account</a>
+          <a href={PURCHASE_LIVE ? B + 'pricing/' : B + 'pricing/#waitlist'} class="nav-cta">{PURCHASE_LIVE ? 'Start free trial' : 'Join waitlist'}</a>
         </nav>
       </div>
     </header>
@@ -88,6 +90,7 @@ const home = B;
               <li><a href={B + 'about/'}>About</a></li>
               <li><a href={B + 'help/'}>Help &amp; FAQ</a></li>
               <li><a href={B + 'contact/'}>Contact and Support</a></li>
+              <li><a href={B + 'account/'}>My Account</a></li>
               <li><a href={home + '#newsletter'}>Free Newsletter</a></li>
             </ul>
           </div>

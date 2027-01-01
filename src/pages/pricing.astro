@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NewsletterStrip from '../components/NewsletterStrip.astro';
 import TrustLines from '../components/TrustLines.astro';
+import { PURCHASE_LIVE, API_BASE } from '../config/purchase';
 
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const endpoint = 'https://timely-manatee-135d41.netlify.app/';
@@ -52,8 +53,8 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
             </ul>
           </div>
           <div class="plan-cta-wrap">
-            <button type="button" class="btn btn-primary btn-full" data-waitlist-pick="CaneOS Individual">
-              Join the waitlist / start free trial soon
+            <button type="button" class="btn btn-primary btn-full" data-waitlist-pick="CaneOS Individual" data-tier="individual">
+              {PURCHASE_LIVE ? 'Start your free trial' : 'Join the waitlist / start free trial soon'}
             </button>
           </div>
         </article>
@@ -74,8 +75,8 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
             </ul>
           </div>
           <div class="plan-cta-wrap">
-            <button type="button" class="btn btn-primary btn-full" data-waitlist-pick="CaneOS Family">
-              Join the waitlist / start free trial soon
+            <button type="button" class="btn btn-primary btn-full" data-waitlist-pick="CaneOS Family" data-tier="family">
+              {PURCHASE_LIVE ? 'Start your free trial' : 'Join the waitlist / start free trial soon'}
             </button>
           </div>
         </article>
@@ -102,8 +103,8 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
             <p class="plan-addon"><strong>Optional:</strong> Family add-on, $29/month or $299/year (save $49/yr)</p>
           </div>
           <div class="plan-cta-wrap">
-            <button type="button" class="btn btn-primary btn-full" data-waitlist-pick="CaneOS Entrepreneur">
-              Join the waitlist / start free trial soon
+            <button type="button" class="btn btn-primary btn-full" data-waitlist-pick="CaneOS Entrepreneur" data-tier="entrepreneur">
+              {PURCHASE_LIVE ? 'Start your free trial' : 'Join the waitlist / start free trial soon'}
             </button>
           </div>
         </article>
@@ -127,8 +128,8 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
             <p class="plan-addon"><strong>Optional:</strong> Extra seats, $99/month or $999/year each (save $189/yr per seat)</p>
           </div>
           <div class="plan-cta-wrap">
-            <button type="button" class="btn btn-primary btn-full" data-waitlist-pick="CaneOS Executive">
-              Join the waitlist / start free trial soon
+            <button type="button" class="btn btn-primary btn-full" data-waitlist-pick="CaneOS Executive" data-tier="executive">
+              {PURCHASE_LIVE ? 'Start your free trial' : 'Join the waitlist / start free trial soon'}
             </button>
           </div>
         </article>
@@ -261,7 +262,7 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
   <NewsletterStrip sourcePage="/pricing/" />
 </BaseLayout>
 
-<script is:inline>
+<script is:inline define:vars={{ PURCHASE_LIVE, API_BASE }}>
   (function () {
     var currentPeriod = 'monthly';
     var periodBtns = document.querySelectorAll('[data-period-btn]');
@@ -293,7 +294,32 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
     });
 
     document.querySelectorAll('[data-waitlist-pick]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
+      btn.addEventListener('click', async function () {
+        if (PURCHASE_LIVE) {
+          var tier = btn.getAttribute('data-tier');
+          btn.disabled = true;
+          var origText = btn.textContent;
+          btn.textContent = 'Opening checkout...';
+          try {
+            var res = await fetch(API_BASE + '/checkout', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ tier: tier, interval: currentPeriod }),
+            });
+            var data = await res.json();
+            if (res.ok && data.url) {
+              window.location.href = data.url;
+              return;
+            }
+            alert(data.error || 'Checkout could not be started right now.');
+          } catch (_err) {
+            alert('Could not reach checkout right now. Please try again.');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = origText;
+          }
+          return;
+        }
         var plan = btn.getAttribute('data-waitlist-pick');
         if (planSelect) planSelect.value = plan;
         if (periodSelect) periodSelect.value = currentPeriod;

@@ -1,0 +1,183 @@
+import crypto from 'node:crypto';
+import { setJSON, listKeys, getJSON } from './store.mjs';
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function getProvider() {
+  return (process.env.EMAIL_PROVIDER || 'test').toLowerCase();
+}
+
+export async function sendEmail({ to, subject, text, html, kind = 'transactional', meta = {} }) {
+  const provider = getProvider();
+  const from = process.env.EMAIL_FROM || 'CaneOS <support@cane.capital>';
+  const id = 'email_' + Date.now() + '_' + crypto.randomBytes(6).toString('hex');
+
+  if (provider === 'resend') {
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) throw new Error('RESEND_API_KEY is required when EMAIL_PROVIDER=resend');
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + apiKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ from, to: [to], subject, text, html }),
+    });
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      throw new Error('Resend error ' + res.status + ': ' + body.slice(0, 200));
+    }
+    const data = await res.json();
+    return { delivered: true, provider: 'resend', id: data.id || id };
+  }
+
+  if (provider === 'gmail') {
+    const token = process.env.GMAIL_ACCESS_TOKEN;
+    if (!token) throw new Error('GMAIL_ACCESS_TOKEN is required when EMAIL_PROVIDER=gmail');
+    const rawMime = [
+      'From: ' + from,
+      'To: ' + to,
+      'Subject: ' + subject,
+      'MIME-Version: 1.0',
+      'Content-Type: text/html; charset=utf-8',
+      '',
+      html || escapeHtml(text).replace(/\n/g, '<br>'),
+    ].join('\r\n');
+    const raw = Buffer.from(rawMime, 'utf8').toString('base64url');
+    const res = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + token,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ raw }),
+    });
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      throw new Error('Gmail API error ' + res.status + ': ' + body.slice(0, 200));
+    }
+    const data = await res.json();
+    return { delivered: true, provider: 'gmail', id: data.id || id };
+  }
+
+  // Default: test adapter — stores email in Netlify Blobs / local store for E2E verification
+  const record = {
+    id,
+    provider: 'test',
+    kind,
+    from,
+    to,
+    subject,
+    text,
+    html,
+    meta,
+    sent_at: new Date().toISOString(),
+  };
+  await setJSON('emails', id, record);
+  return { delivered: true, provider: 'test', id };
+}
+
+export async function listTestEmails(toFilter = null) {
+  const keys = (await listKeys('emails')).sort();
+  const out = [];
+  for (const k of keys) {
+    const item = await getJSON('emails', k);
+    if (!item) continue;
+    if (!toFilter || item.to?.toLowerCase() === toFilter.toLowerCase()) {
+      out.push(item);
+    }
+  }
+  return out;
+}
+
+export async function sendSetupEmail({ to, tier, access, subscriberKey, accountUrl = 'https://www.os.cane.capital/account/' }) {
+  const tierLabel = tier ? tier.charAt(0).toUpperCase() + tier.slice(1) : 'CaneOS';
+  const accessNote = access === 'full'
+    ? 'Your full CaneOS library is unlocked.'
+    : 'Your 14-day free trial includes the core version. The full library unlocks automatically with your first paid charge.';
+
+  const subject = 'Your CaneOS subscriber key and install steps';
+  const text = [
+    'Welcome to CaneOS (' + tierLabel + ').',
+    '',
+    accessNote,
+    '',
+    'Your subscriber key (save this now — it is shown once here and once on your account page):',
+    subscriberKey,
+    '',
+    'How to install CaneOS in Grok Bot:',
+    '1. Open Grok Bot and add your subscriber key to your Vault as an environment secret (never paste it into a skill file).',
+    '2. Install the CaneOS stub skills once. Your local safety guardrails stay locked on your side.',
+    '3. Whenever a skill runs, it loads the latest signed CaneOS instructions automatically using your subscriber key and keeps a cached last-good copy.',
+    '4. Talk to your Chief of Staff in plain words. Monthly updates arrive automatically.',
+    '',
+    'Manage your account, billing, or rotate your key anytime:',
+    accountUrl,
+    '',
+    'Questions? Reply or email support@cane.capital (most answers arrive within one business day).',
+    '',
+    'Cane Capital LLC — www.os.cane.capital',
+  ].join('\n');
+
+  const html = `<!doctype html>
+<html><body style="margin:0;padding:24px;background:#F4F8FC;font-family:Inter,system-ui,-apple-system,sans-serif;color:#0F172A;">
+  <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E2E8F0;border-top:3px solid #0066CC;border-radius:4px;padding:28px;">
+    <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#0066CC;font-weight:700;">CaneOS &middot; ${escapeHtml(tierLabel)}</p>
+    <h1 style="margin:0 0 12px;font-size:22px;line-height:1.25;color:#0F172A;">Your subscriber key and install steps</h1>
+    <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#334155;">${escapeHtml(accessNote)}</p>
+    <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:4px;padding:16px;margin:0 0 20px;">
+      <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#334155;">Subscriber key (shown once &mdash; save in your Grok Bot Vault):</p>
+      <code style="display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;color:#0F172A;word-break:break-all;">${escapeHtml(subscriberKey)}</code>
+    </div>
+    <h2 style="margin:0 0 8px;font-size:16px;color:#0F172A;">Install in Grok Bot</h2>
+    <ol style="margin:0 0 20px;padding-left:20px;font-size:14px;line-height:1.6;color:#334155;">
+      <li>Save your subscriber key in your Grok Bot Vault as an environment secret (never paste it into a skill file).</li>
+      <li>Install the CaneOS stub skills once. Your local safety guardrails stay locked on your side.</li>
+      <li>Each skill automatically fetches the current signed content using your key and keeps a cached last-good copy.</li>
+      <li>Talk to your Chief of Staff in plain words. Monthly updates arrive automatically.</li>
+    </ol>
+    <p style="margin:0 0 20px;">
+      <a href="${escapeHtml(accountUrl)}" style="display:inline-block;background:#0066CC;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:4px;">Open My Account</a>
+    </p>
+    <p style="margin:0;font-size:12px;color:#64748B;">Support: support@cane.capital &middot; Cane Capital LLC &middot; www.os.cane.capital</p>
+  </div>
+</body></html>`;
+
+  return sendEmail({ to, subject, text, html, kind: 'setup_install', meta: { tier, access } });
+}
+
+export async function sendMagicLinkEmail({ to, magicUrl, expiresMinutes = 15 }) {
+  const subject = 'Your CaneOS sign-in link';
+  const text = [
+    'Use this one-time link to sign in to your CaneOS account:',
+    magicUrl,
+    '',
+    'This link expires in ' + expiresMinutes + ' minutes and can only be used once.',
+    'If you did not request this link, you can safely ignore this email.',
+    '',
+    'Support: support@cane.capital',
+    'Cane Capital LLC — www.os.cane.capital',
+  ].join('\n');
+
+  const html = `<!doctype html>
+<html><body style="margin:0;padding:24px;background:#F4F8FC;font-family:Inter,system-ui,-apple-system,sans-serif;color:#0F172A;">
+  <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E2E8F0;border-top:3px solid #0066CC;border-radius:4px;padding:28px;">
+    <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#0066CC;font-weight:700;">CaneOS Account Sign-In</p>
+    <h1 style="margin:0 0 12px;font-size:22px;line-height:1.25;color:#0F172A;">Sign in to CaneOS</h1>
+    <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#334155;">Click the button below to open your CaneOS account. This link expires in ${expiresMinutes} minutes and works once.</p>
+    <p style="margin:0 0 20px;">
+      <a href="${escapeHtml(magicUrl)}" style="display:inline-block;background:#0066CC;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:4px;">Sign in to My Account</a>
+    </p>
+    <p style="margin:0 0 12px;font-size:12px;color:#64748B;word-break:break-all;">Or copy this link: ${escapeHtml(magicUrl)}</p>
+    <p style="margin:0;font-size:12px;color:#64748B;">If you did not request this email, you can ignore it. Support: support@cane.capital</p>
+  </div>
+</body></html>`;
+
+  return sendEmail({ to, subject, text, html, kind: 'magic_link', meta: { expiresMinutes } });
+}

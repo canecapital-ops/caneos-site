@@ -1,0 +1,327 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { API_BASE } from '../config/purchase';
+
+const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<BaseLayout
+  title="My Account — CaneOS"
+  description="Sign in to manage your CaneOS plan, subscriber key, install steps, and billing."
+  canonicalPath="account/"
+  noindex={true}
+>
+  <section class="hero" style="padding:40px 0 32px;">
+    <div class="container">
+      <p class="eyebrow">CaneOS Subscriber Portal</p>
+      <h1 style="margin-bottom:8px;">My account</h1>
+      <p class="hero-sub" style="margin-bottom:0;">
+        Sign in with a one-time email link. No passwords to remember.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:32px;">
+    <div class="container">
+      <div id="account-alert" class="notice" style="display:none;margin-bottom:24px;" role="status" aria-live="polite"></div>
+
+      <!-- Signed-out state: Magic-link sign-in & account recovery -->
+      <div id="signed-out-panel" class="form-panel" style="max-width:560px;">
+        <p class="eyebrow">Passwordless sign-in &amp; account recovery</p>
+        <h2 style="margin-bottom:8px;">Get a one-time sign-in link</h2>
+        <p style="margin-bottom:20px;color:#334155;">
+          Enter the billing email address on your CaneOS subscription. We will email you a single-use link valid for 15 minutes.
+        </p>
+        <form id="magic-link-form" novalidate>
+          <div class="form-group">
+            <label for="acct-email">Billing email address</label>
+            <input
+              id="acct-email"
+              class="form-input"
+              type="email"
+              name="email"
+              required
+              autocomplete="email"
+              placeholder="you@example.com"
+            />
+          </div>
+          <button type="submit" class="btn btn-primary" id="magic-link-btn">Email sign-in link</button>
+          <p class="form-msg" id="magic-link-msg" role="status" aria-live="polite"></p>
+        </form>
+        <p class="fine-print" style="margin-top:16px;">
+          Lost access or need to recover your account? Request a fresh sign-in link to your billing email above, or contact <a href="mailto:support@cane.capital">support@cane.capital</a> (most answers arrive within one business day).
+        </p>
+      </div>
+
+      <!-- Signed-in state -->
+      <div id="signed-in-panel" style="display:none;">
+        <div class="grid-2" style="gap:24px;align-items:start;">
+          <!-- Plan & Billing Card -->
+          <article class="card" style="padding:24px;">
+            <p class="eyebrow">Subscription</p>
+            <h2 id="acct-plan-name" style="margin-bottom:12px;">CaneOS</h2>
+            <dl style="display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0 0 20px;font-size:0.9375rem;">
+              <dt style="color:#475569;font-weight:600;">Email</dt>
+              <dd id="acct-email-val" style="margin:0;color:#0f172a;word-break:break-word;"></dd>
+              <dt style="color:#475569;font-weight:600;">Status</dt>
+              <dd id="acct-status-val" style="margin:0;color:#0f172a;font-weight:600;"></dd>
+              <dt style="color:#475569;font-weight:600;">Library access</dt>
+              <dd id="acct-access-val" style="margin:0;color:#0f172a;"></dd>
+              <dt style="color:#475569;font-weight:600;">Renewal / period end</dt>
+              <dd id="acct-renewal-val" style="margin:0;color:#0f172a;font-variant-numeric:tabular-nums;"></dd>
+              <dt style="color:#475569;font-weight:600;">Add-ons</dt>
+              <dd id="acct-addons-val" style="margin:0;color:#0f172a;">None</dd>
+            </dl>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;">
+              <button type="button" class="btn btn-primary" id="manage-billing-btn">Manage billing</button>
+              <button type="button" class="btn btn-secondary" id="sign-out-btn">Sign out</button>
+            </div>
+            <p class="fine-print" style="margin-top:12px;">
+              Manage billing opens the Stripe Customer Portal where you can update your card, view invoices, change plans, or cancel anytime with one click.
+            </p>
+          </article>
+
+          <!-- Subscriber Key Card -->
+          <article class="card" style="padding:24px;">
+            <p class="eyebrow">Subscriber key</p>
+            <h2 style="margin-bottom:8px;">Automatic monthly updates</h2>
+            <p style="font-size:0.9375rem;color:#334155;margin-bottom:16px;">
+              Your subscriber key is shown in full only once. We store only a SHA-256 hash on our servers. If you need a fresh key later, rotate it below.
+            </p>
+            <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:12px 14px;margin-bottom:16px;">
+              <code id="acct-key-display" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.9rem;color:#0f172a;word-break:break-all;">cos_••••••••</code>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <button type="button" class="btn btn-primary" id="reveal-key-btn" style="display:none;">Reveal key once</button>
+              <button type="button" class="btn btn-secondary" id="copy-key-btn" style="display:none;">Copy key</button>
+              <button type="button" class="btn btn-secondary" id="rotate-key-btn">Rotate key</button>
+            </div>
+            <p class="form-msg" id="key-action-msg" role="status" aria-live="polite" style="margin-top:12px;"></p>
+          </article>
+        </div>
+
+        <!-- Install Steps (drawn strictly from /workspace/playbook/auto-update-design.md and DECISIONS.md) -->
+        <article class="card" style="padding:24px;margin-top:24px;">
+          <p class="eyebrow">Setup</p>
+          <h2 style="margin-bottom:12px;">Install CaneOS in Grok Bot</h2>
+          <ol style="margin:0 0 16px;padding-left:20px;line-height:1.7;color:#334155;">
+            <li>Save your subscriber key in your Grok Bot Vault as an environment secret. Never paste your key directly into a skill file.</li>
+            <li>Install the CaneOS stub skills once. Your local safety guardrails stay locked on your side so remote updates can never widen spending, sending, or login permissions.</li>
+            <li>Whenever a skill runs, it automatically loads the latest signed CaneOS instructions using your subscriber key and keeps a cached last-good copy on your device.</li>
+            <li>Talk to your Chief of Staff in plain words. Monthly content updates arrive automatically.</li>
+          </ol>
+          <p class="fine-print" style="margin:0;">
+            Need help? Read <a href={B + 'help/'}>Help &amp; FAQ</a> or email <a href="mailto:support@cane.capital">support@cane.capital</a>.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline define:vars={{ API_BASE }}>
+  (function () {
+    const alertEl = document.getElementById('account-alert');
+    const signedOutEl = document.getElementById('signed-out-panel');
+    const signedInEl = document.getElementById('signed-in-panel');
+    const magicForm = document.getElementById('magic-link-form');
+    const magicBtn = document.getElementById('magic-link-btn');
+    const magicMsg = document.getElementById('magic-link-msg');
+    const keyDisplay = document.getElementById('acct-key-display');
+    const revealBtn = document.getElementById('reveal-key-btn');
+    const copyBtn = document.getElementById('copy-key-btn');
+    const rotateBtn = document.getElementById('rotate-key-btn');
+    const keyMsg = document.getElementById('key-action-msg');
+    const portalBtn = document.getElementById('manage-billing-btn');
+    const logoutBtn = document.getElementById('sign-out-btn');
+
+    let revealedPlainKey = null;
+
+    function showAlert(msg) {
+      alertEl.textContent = msg;
+      alertEl.style.display = 'block';
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    async function loadAccount() {
+      try {
+        const res = await fetch(API_BASE + '/account', { credentials: 'include' });
+        const data = await res.json();
+        if (!res.ok || !data.signed_in || !data.has_subscription) {
+          signedOutEl.style.display = 'block';
+          signedInEl.style.display = 'none';
+          return;
+        }
+        document.getElementById('acct-plan-name').textContent = data.plan_name || data.tier;
+        document.getElementById('acct-email-val').textContent = data.email || '';
+        document.getElementById('acct-status-val').textContent = data.cancel_at_period_end
+          ? (data.status + ' (ends at period end)')
+          : data.status;
+        document.getElementById('acct-access-val').textContent = data.access === 'full'
+          ? 'Full library'
+          : 'Core version (14-day trial; full library unlocks on first payment)';
+        document.getElementById('acct-renewal-val').textContent = formatDate(data.paid_through || data.trial_end);
+        document.getElementById('acct-addons-val').textContent = (data.addons && data.addons.length)
+          ? data.addons.map(function (a) { return a.id + (a.quantity > 1 ? ' x' + a.quantity : ''); }).join(', ')
+          : 'None';
+
+        keyDisplay.textContent = data.key_prefix || 'cos_••••••••';
+        revealBtn.style.display = data.has_unrevealed_key ? 'inline-flex' : 'none';
+        copyBtn.style.display = 'none';
+        signedOutEl.style.display = 'none';
+        signedInEl.style.display = 'block';
+      } catch (_err) {
+        signedOutEl.style.display = 'block';
+        signedInEl.style.display = 'none';
+      }
+    }
+
+    async function init() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('checkout') === 'success') {
+        showAlert('Trial started. Check your email for your one-time setup link and subscriber key, or request a sign-in link below.');
+      }
+      const token = params.get('token');
+      if (token) {
+        // Strip token from URL immediately
+        window.history.replaceState({}, '', window.location.pathname);
+        try {
+          const res = await fetch(API_BASE + '/auth/verify-link', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: token }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showAlert(data.error || 'That sign-in link could not be verified.');
+          }
+        } catch (_err) {
+          showAlert('Could not verify your sign-in link right now. Please try again.');
+        }
+      }
+      await loadAccount();
+    }
+
+    magicForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const email = document.getElementById('acct-email').value.trim();
+      if (!email) {
+        magicMsg.textContent = 'Enter your billing email address.';
+        return;
+      }
+      magicBtn.disabled = true;
+      magicMsg.textContent = 'Sending sign-in link...';
+      try {
+        const res = await fetch(API_BASE + '/auth/request-link', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email }),
+        });
+        const data = await res.json();
+        magicMsg.textContent = data.message || data.error || 'Check your email for your sign-in link.';
+      } catch (_err) {
+        magicMsg.textContent = 'Could not reach the sign-in server. Please try again.';
+      } finally {
+        magicBtn.disabled = false;
+      }
+    });
+
+    revealBtn.addEventListener('click', async function () {
+      revealBtn.disabled = true;
+      keyMsg.textContent = '';
+      try {
+        const res = await fetch(API_BASE + '/account/reveal-key', {
+          method: 'POST',
+          credentials: 'include',
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          keyMsg.textContent = data.error || 'Key is no longer available to reveal.';
+          revealBtn.style.display = 'none';
+          return;
+        }
+        revealedPlainKey = data.key;
+        keyDisplay.textContent = data.key;
+        revealBtn.style.display = 'none';
+        copyBtn.style.display = 'inline-flex';
+        keyMsg.textContent = data.note || 'Save this key now — it will not be shown again.';
+      } catch (_err) {
+        keyMsg.textContent = 'Could not reveal key right now.';
+      } finally {
+        revealBtn.disabled = false;
+      }
+    });
+
+    copyBtn.addEventListener('click', async function () {
+      if (!revealedPlainKey) return;
+      try {
+        await navigator.clipboard.writeText(revealedPlainKey);
+        keyMsg.textContent = 'Subscriber key copied to clipboard.';
+      } catch (_err) {
+        keyMsg.textContent = 'Copy failed — select the key text above to copy manually.';
+      }
+    });
+
+    rotateBtn.addEventListener('click', async function () {
+      if (!window.confirm('Rotate your subscriber key? Your previous key will stop working immediately.')) return;
+      rotateBtn.disabled = true;
+      keyMsg.textContent = 'Rotating key...';
+      try {
+        const res = await fetch(API_BASE + '/account/rotate-key', {
+          method: 'POST',
+          credentials: 'include',
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          keyMsg.textContent = data.error || 'Could not rotate key.';
+          return;
+        }
+        revealedPlainKey = data.key;
+        keyDisplay.textContent = data.key;
+        revealBtn.style.display = 'none';
+        copyBtn.style.display = 'inline-flex';
+        keyMsg.textContent = data.note || 'New key issued. Save it in your Grok Bot Vault now.';
+      } catch (_err) {
+        keyMsg.textContent = 'Could not rotate key right now.';
+      } finally {
+        rotateBtn.disabled = false;
+      }
+    });
+
+    portalBtn.addEventListener('click', async function () {
+      portalBtn.disabled = true;
+      try {
+        const res = await fetch(API_BASE + '/portal', {
+          method: 'POST',
+          credentials: 'include',
+        });
+        const data = await res.json();
+        if (res.ok && data.url) {
+          window.location.href = data.url;
+          return;
+        }
+        showAlert(data.error || 'Could not open Stripe billing portal.');
+      } catch (_err) {
+        showAlert('Could not reach billing portal.');
+      } finally {
+        portalBtn.disabled = false;
+      }
+    });
+
+    logoutBtn.addEventListener('click', async function () {
+      await fetch(API_BASE + '/auth/logout', { method: 'POST', credentials: 'include' }).catch(function () {});
+      revealedPlainKey = null;
+      signedInEl.style.display = 'none';
+      signedOutEl.style.display = 'block';
+    });
+
+    init();
+  })();
+</script>

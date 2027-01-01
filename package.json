@@ -9,6 +9,8 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "astro": "^5.7.0"
+    "@netlify/blobs": "^11.1.15",
+    "astro": "^5.7.0",
+    "stripe": "^23.4.0"
   }
 }
