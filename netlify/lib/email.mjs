@@ -169,6 +169,11 @@ export async function sendSetupEmail({ to, tier, access, subscriberKey, accountU
     'Messages to copy and paste (or type) in Grok Bot:',
     '',
     ...INSTALL_COPY.flatMap(item => [item.label, '', ...copyBoxText(item.value), '']),
+    'Install Grok Bot on your phone:',
+    'iPhone (iOS 18 or later): Grok Bot on the App Store: https://apps.apple.com/app/id6794501026',
+    'Android (Android 9 or later): Grok Bot on Google Play: https://play.google.com/store/apps/details?id=ai.x.grok.bot',
+    'Phone setup steps for both iPhone and Android: https://www.os.cane.capital/help/directions/#path-a',
+    '',
     'Full Directions: https://www.os.cane.capital/help/directions/',
     'Need extra help? Full Directions, menu by menu, also arrive by email when you sign up.',
     '',
@@ -205,7 +210,7 @@ export async function sendSetupEmail({ to, tier, access, subscriberKey, accountU
       <p style="margin:0 0 4px;"><a href="https://grok.com/refer/bot?code=TEPPBZZ7KFBX" target="_blank" rel="sponsored nofollow noopener" style="display:inline-block;background:#FFFFFF;color:#004C99;border:1px solid #0066CC;text-decoration:none;font-weight:600;font-size:14px;line-height:20px;padding:12px 20px;border-radius:4px;">Get Grok Bot</a></p>
       <p style="margin:0 0 12px;font-size:12px;line-height:1.6;color:#334155;">We earn a credit if you sign up through this link.</p>
       <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#334155;"><strong>Step 2:</strong> Start your CaneOS free trial from the <a href="https://www.os.cane.capital/pricing/">Pricing Page</a>.</p>
-      <p style="margin:0;font-size:14px;line-height:1.6;color:#334155;"><strong>Step 3:</strong> Install CaneOS with your key using the install steps under <a href="https://www.os.cane.capital/account/#already-have-grok-bot">"Already Have Grok Bot?"</a></p>
+      <p style="margin:0;font-size:14px;line-height:1.6;color:#334155;"><strong>Step 3:</strong> Install CaneOS with your key using the install steps under <a href="https://www.os.cane.capital/account/#already-have-grok-bot">"Already have Grok Bot?"</a></p>
     </div>
     <h2 style="margin:0 0 8px;font-size:16px;color:#0F172A;">Install in Grok Bot</h2>
     <ol style="margin:0 0 20px;padding-left:20px;font-size:14px;line-height:1.6;color:#334155;">
@@ -217,6 +222,12 @@ export async function sendSetupEmail({ to, tier, access, subscriberKey, accountU
     <div style="margin:0 0 20px;">
       <h2 style="margin:0 0 8px;font-size:16px;color:#0F172A;">Messages to copy and paste (or type) in Grok Bot</h2>
       ${INSTALL_COPY.map(copyBoxHtml).join('')}
+    </div>
+    <div style="margin:0 0 20px;">
+      <h2 style="margin:0 0 8px;font-size:16px;color:#0F172A;">Install Grok Bot on your phone</h2>
+      <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#334155;"><strong>iPhone (iOS 18 or later):</strong> <a href="https://apps.apple.com/app/id6794501026" style="color:#0066CC;">Grok Bot on the App Store</a></p>
+      <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#334155;"><strong>Android (Android 9 or later):</strong> <a href="https://play.google.com/store/apps/details?id=ai.x.grok.bot" style="color:#0066CC;">Grok Bot on Google Play</a></p>
+      <p style="margin:0;font-size:14px;line-height:1.6;color:#334155;">Setup steps for both iPhone and Android: <a href="https://www.os.cane.capital/help/directions/#path-a" style="color:#0066CC;">Phone Setup Directions</a></p>
     </div>
     <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:4px;padding:16px;margin:0 0 20px;">
       <h2 style="margin:0 0 8px;font-size:16px;color:#0F172A;">Full Directions</h2>
