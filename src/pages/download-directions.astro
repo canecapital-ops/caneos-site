@@ -123,7 +123,7 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
       <p class="fine-print">Already started your trial? Skip to B2.</p>
 
       <h3>B2. Install CaneOS with your key</h3>
-      <p>Continue with <a href="#install">Install CaneOS with your key</a> below.</p>
+      <p>Continue with <a href="#install">Install CaneOS with your key</a> below. It walks through the three install steps in order: save your subscriber key in your Grok Bot Vault as an environment secret, install the CaneOS stub skills once, then talk to your Chief of Staff in plain words.</p>
     </div>
   </section>
 
@@ -132,28 +132,42 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
       <p class="eyebrow">Both paths</p>
       <h2>Install CaneOS with your key</h2>
       <p>Do these steps in your Grok Bot chat. Type each message below as written.</p>
-      <ol class="dir-steps">
+      <p>These are the same three install steps, one action at a time. Do them in your Grok Bot chat, in this order.</p>
+      <ol class="dir-steps install-three">
         <li>
-          Open the chat with your Bot.
+          <strong>Save your subscriber key in your Grok Bot Vault as an environment secret. Never paste your key directly into a skill file.</strong>
+          <ol class="sub-steps">
+            <li>Open the chat with your Bot.</li>
+            <li>
+              Type this message and send it:
+              <p class="say">Save my CaneOS key as an environment secret named CANEOS_KEY.</p>
+            </li>
+            <li>
+              Your Bot opens a secure secret card. Paste your subscriber key into the masked field on that card only. Never paste your key into the chat.
+              <div class="shot-placeholder" role="img" aria-label="Screenshot placeholder: the secure secret card with its masked field and Save securely button">Screenshot placeholder: the secure secret card</div>
+            </li>
+            <li>On the secure secret card, choose <strong>Save securely</strong>. The card then says <strong>Saved</strong>.</li>
+          </ol>
         </li>
         <li>
-          Type this message and send it:
-          <p class="say">Save my CaneOS key as an environment secret named CANEOS_KEY.</p>
+          <strong>Install the CaneOS stub skills once. Your local safety guardrails stay locked on your side.</strong>
+          <ol class="sub-steps">
+            <li>
+              Type this message and send it:
+              <p class="say">Install the CaneOS Starter skills from https://github.com/canecapital-ops/caneos-starter and save them as my skills.</p>
+            </li>
+          </ol>
         </li>
         <li>
-          Your Bot opens a secure secret card. Paste your subscriber key into the masked field on that card only. Never paste your key into the chat or into a skill file.
-          <div class="shot-placeholder" role="img" aria-label="Screenshot placeholder: the secure secret card with its masked field and Save securely button">Screenshot placeholder: the secure secret card</div>
+          <strong>Talk to your Chief of Staff in plain words. Monthly updates arrive automatically.</strong>
+          <ol class="sub-steps">
+            <li>
+              Type this message and send it:
+              <p class="say">Use the CaneOS skills to load this month's release and set up my Chief of Staff bot.</p>
+            </li>
+            <li>Answer your Chief of Staff's setup questions, one at a time, in plain words.</li>
+          </ol>
         </li>
-        <li>On the secure secret card, choose <strong>Save securely</strong>. The card then says <strong>Saved</strong>.</li>
-        <li>
-          Type this message and send it:
-          <p class="say">Install the CaneOS Starter skills from https://github.com/canecapital-ops/caneos-starter and save them as my skills.</p>
-        </li>
-        <li>
-          Type this message and send it:
-          <p class="say">Use the CaneOS skills to load this month's release and set up my Chief of Staff bot.</p>
-        </li>
-        <li>Answer your Chief of Staff's setup questions, one at a time.</li>
       </ol>
     </div>
   </section>
@@ -208,6 +222,9 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
   .path-jump a { min-height: 44px; }
   .dir-steps { padding-left: 24px; }
   .dir-steps > li { margin-bottom: 16px; line-height: 1.6; }
+  .sub-steps { margin: 12px 0 0; padding-left: 20px; }
+  .sub-steps > li { margin-bottom: 12px; }
+  .install-three > li { margin-bottom: 24px; }
   .dir-cols {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
