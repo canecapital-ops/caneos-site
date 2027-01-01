@@ -214,6 +214,68 @@ await check('customer and revenue counts excluding monitoring', async () => {
   };
 });
 
+
+// Support address monitoring only: DNS and live page reads; no email is sent.
+await check('support email MX', async () => {
+  const dns = await import('node:dns/promises');
+  let records = [];
+  let source = 'DNS';
+  try {
+    records = await dns.resolveMx('cane.capital');
+  } catch {
+    // Some local resolvers omit MX records; query public DNS over HTTPS below.
+  }
+  const errors = [];
+  if (!records.length) {
+    for (const endpoint of ['https://dns.google/resolve', 'https://cloudflare-dns.com/dns-query']) {
+      try {
+        const r = await json(endpoint + '?name=cane.capital&type=MX', { headers: { Accept: 'application/dns-json' } });
+        ensure(r.status === 200 && r.body?.Status === 0, 'DNS query failed (HTTP ' + r.status + ')');
+        records = (r.body.Answer || []).filter(a => a.type === 15).map(a => {
+          const m = String(a.data).match(/^(\d+)\s+(\S+)$/);
+          ensure(m, 'invalid MX record');
+          return { priority: Number(m[1]), exchange: m[2] };
+        });
+        source = new URL(endpoint).hostname;
+        break;
+      } catch (e) {
+        errors.push(new URL(endpoint).hostname + ': ' + (e?.message || String(e)));
+      }
+    }
+  }
+  ensure(records.length > 0, 'cane.capital has no resolvable MX records' + (errors.length ? ': ' + errors.join('; ') : ''));
+  const exchanges = records.sort((a, b) => a.priority - b.priority).map(r => r.exchange.toLowerCase().replace(/\.$/, ''));
+  const googleMx = ['smtp.google.com', 'aspmx.l.google.com', 'alt1.aspmx.l.google.com', 'alt2.aspmx.l.google.com', 'alt3.aspmx.l.google.com', 'alt4.aspmx.l.google.com'];
+  ensure(exchanges.every(e => googleMx.includes(e)), 'cane.capital MX does not resolve exclusively to Google: ' + exchanges.join(', '));
+  return { domain: 'cane.capital', exchanges, source };
+});
+
+await check('support email on site pages and footers', async () => {
+  const exact = /(?:^|[^a-z0-9._%+-])support@cane\.capital(?=$|[^a-z0-9_.-]|\.(?![a-z0-9]))/i;
+  const visible = html => html
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<(head|script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#64;|&#x40;|&commat;/gi, '@')
+    .replace(/\s+/g, ' ');
+  const routes = ['/', '/pricing/', '/account/', '/help/', '/contact/', '/about/', '/privacy/', '/refund/', '/terms/', '/thanks/'];
+  const dedicated = new Set(['/account/', '/help/', '/contact/', '/privacy/', '/refund/', '/terms/']);
+  await Promise.all(routes.map(async route => {
+    const r = await request(SITE + route);
+    const html = await r.text();
+    ensure(r.status === 200, route + ' HTTP ' + r.status);
+    const footers = [...html.matchAll(/<footer\b[^>]*>([\s\S]*?)<\/footer>/gi)].map(m => m[1]);
+    ensure(footers.length > 0, route + ' footer missing');
+    ensure(footers.some(f => exact.test(visible(f))), route + ' footer does not list support@cane.capital');
+    ensure(exact.test(visible(html)), route + ' does not list support@cane.capital');
+    if (dedicated.has(route)) {
+      const content = html.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi, ' ');
+      ensure(exact.test(visible(content)), route + ' content does not list support@cane.capital');
+    }
+  }));
+  return { address: 'support@cane.capital', pages: routes };
+});
+
 const ok = results.every(r => r.ok);
 console.log(JSON.stringify({ ok, mode: 'live', timestamp: new Date().toISOString(), results }, null, 2));
 process.exit(ok ? 0 : 1);
