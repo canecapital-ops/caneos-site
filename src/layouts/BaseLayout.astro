@@ -8,8 +8,11 @@ interface Props {
   canonicalPath: string;
   schemas?: object[];
   noindex?: boolean;
+  robots?: string;
+  minimal?: boolean;
+  adsTags?: boolean;
 }
-const { title, description, canonicalPath, schemas = [], noindex = false } = Astro.props;
+const { title, description, canonicalPath, schemas = [], noindex = false, robots, minimal = false, adsTags = false } = Astro.props;
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const canonicalUrl = new URL(B.replace(/^\//, '') + canonicalPath.replace(/^\//, ''), Astro.site).toString();
 const home = B;
@@ -22,7 +25,7 @@ const home = B;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {robots ? <meta name="robots" content={robots} /> : noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href={B + 'favicon.ico'} sizes="any" />
     <link rel="icon" type="image/svg+xml" href={B + 'favicon.svg'} />
     <meta name="theme-color" content="#0066CC" />
@@ -45,9 +48,24 @@ const home = B;
       <script type="application/ld+json" set:html={JSON.stringify(s)} />
     ))}
     <script is:inline src={B + 'attribution.js'} defer></script>
+    {adsTags && <script is:inline set:html={'window.CANEOS_ADS = Object.assign({ googleAdsId: "AW-18650905300", microsoftUetId: "343294510", googleTrialStartLabel: "UEyDCKLsm9odENT1uL1F", googlePurchaseLabel: "bFhbCKXsm9odENT1uL1F", metaPixelId: "2031811417792800", xPixelId: "" }, window.CANEOS_ADS || {});'} />}
+    {adsTags && <script is:inline src={B + 'ads-tags.js'} async></script>}
   </head>
   <body>
     <a class="skip" href="#main">Skip to Content</a>
+    {minimal ? (
+    <header class="site-header site-header-minimal">
+      <div class="container header-inner">
+        <span class="brand" aria-label="CaneOS">
+          <span class="brand-mark" aria-hidden="true">CO</span>
+          <span class="brand-name">CaneOS</span>
+        </span>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#plans" class="nav-cta" data-ads-begin-checkout>Start Your Free Trial</a>
+        </nav>
+      </div>
+    </header>
+    ) : (
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href={home} aria-label="CaneOS Home">
@@ -66,11 +84,27 @@ const home = B;
         </nav>
       </div>
     </header>
+    )}
 
     <main id="main">
       <slot />
     </main>
 
+    {minimal ? (
+    <footer class="site-footer site-footer-minimal">
+      <div class="container">
+        <div class="footer-bottom">
+          <div class="footer-bottom-row">
+            <span>&copy; 2026 Cane Capital LLC. All rights reserved.</span>
+            <span><a href={B + 'terms/'}>Terms of Service</a> &middot; <a href={B + 'privacy/'}>Privacy Policy</a> &middot; <a href={B + 'refund/'}>Refund Policy</a></span>
+          </div>
+          <p style="margin:0;color:#94a3b8;">
+            CaneOS is operated by Cane Capital LLC, a Nevada limited liability company. CaneOS is initially available for adults 18+ in the United States, Canada, Australia and New Zealand, with the United Kingdom coming soon. It will roll out globally from there. Prices are in US dollars. Local taxes such as VAT or GST are added at checkout where required. CaneOS runs in Grok Bot; any Grok Bot fees are separate. Content and tools are for organization and preparation only and are not medical, legal, tax, or investment advice.
+          </p>
+        </div>
+      </div>
+    </footer>
+    ) : (
     <footer class="site-footer">
       <div class="container">
         <div class="footer-grid">
@@ -116,5 +150,6 @@ const home = B;
         </div>
       </div>
     </footer>
+    )}
   </body>
 </html>

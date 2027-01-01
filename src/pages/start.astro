@@ -1,0 +1,259 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TrustLines from '../components/TrustLines.astro';
+import { PURCHASE_LIVE, API_BASE } from '../config/purchase';
+
+const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<BaseLayout
+  title="CaneOS — Your AI Team, Already Trained"
+  description="Start with a ready-made AI team. Each plan adds more features and gets better every month. Start your 14-day free trial."
+  canonicalPath="/start/"
+  robots="noindex"
+  minimal={true}
+  adsTags={true}
+>
+  <section class="hero hero-conversion start-hero" id="top">
+    <div class="container">
+      <p class="eyebrow">CaneOS &middot; The operating system for your AI team</p>
+      <h1>Your AI team, already trained</h1>
+      <p class="hero-sub hero-sub-main">
+        Start with a ready-made AI team. Each plan adds more features and gets better every&nbsp;month.
+      </p>
+      <div class="hero-actions hero-actions-top">
+        <a href="#plans" class="btn btn-primary" data-ads-begin-checkout>Start Your Free Trial</a>
+      </div>
+      <TrustLines />
+    </div>
+  </section>
+
+  <section class="section section-subtle" id="video">
+    <div class="container start-video">
+      <h2 class="hero-video-title">Learning CaneOS in 45 Seconds</h2>
+      <figure class="video-slot video-slot-hero">
+        <video
+          id="caneos-explainer"
+          controls
+          playsinline
+          preload="metadata"
+          poster={B + 'caneos-explainer-v2-poster-16x9.jpg'}
+          src={B + 'caneos-explainer-v2-16x9.mp4'}
+          width="1920"
+          height="1080"
+          aria-label="Learning CaneOS in 45 Seconds"
+        >
+          <a href={B + 'caneos-explainer-v2-16x9.mp4'}>Watch the CaneOS Explainer Video</a>
+        </video>
+      </figure>
+      <noscript><p><a href={B + 'caneos-explainer-v2-16x9.mp4'}>Watch the CaneOS Explainer Video</a></p></noscript>
+    </div>
+  </section>
+
+  <section class="section section-tint" id="plans">
+    <div class="container">
+      <p class="eyebrow">CaneOS Pricing</p>
+      <h2>Choose your CaneOS plan</h2>
+
+      <div class="status-banner" role="note">
+        <strong>14-day free trials are open.</strong> Choose a plan to start your free trial. Cancel anytime before the trial ends and you won't be charged.
+      </div>
+
+      <div class="billing-toggle-wrap" role="group" aria-label="Billing period">
+        <button type="button" class="toggle-btn" data-period-btn="monthly" aria-pressed="true">Monthly</button>
+        <button type="button" class="toggle-btn" data-period-btn="yearly" aria-pressed="false">Yearly</button>
+      </div>
+
+      <p class="fine-print" style="margin:0 0 20px;">Save with annual billing. Prices are in US dollars. Local taxes such as VAT or GST are added at checkout where required.</p>
+
+      <TrustLines />
+
+      <div class="grid-4" id="plan-grid">
+        <!-- 1. Individual -->
+        <article class="plan-card" data-plan="CaneOS Individual">
+          <div>
+            <h2 class="plan-name">CaneOS Individual</h2>
+            <p class="plan-price-row" data-price-monthly="$29/month" data-price-yearly="$299/year">$29/month</p>
+            <p class="plan-price-alt" data-alt-monthly="or $299/year" data-alt-yearly="or $29/month">or $299/year</p>
+            <p class="tabular" style="font-size:0.875rem;font-weight:600;color:#004c99;margin:0 0 12px;">Annual billing: save $49/yr</p>
+            <span class="plan-seats">1 adult</span>
+            <p class="plan-who">For one adult who wants help with everyday life.</p>
+            <p class="plan-lead">Includes:</p>
+            <ul class="plan-list">
+              <li>Personal bots: a Chief of Staff plus Household, Travel, Health, Shopping, and Finance</li>
+              <li>Rules for setting priorities and making decisions, from Alan S. Knitowski, serial founder, investor, former Nasdaq CEO and father of 7</li>
+              <li>Ready-to-use skills and setup guides (including the always-on computer skill and rule)</li>
+              <li>Safety rules in every bot</li>
+              <li>Monthly automatic updates</li>
+            </ul>
+          </div>
+          <div class="plan-cta-wrap">
+            <button type="button" class="btn btn-primary btn-full" data-waitlist-pick="CaneOS Individual" data-tier="individual">
+              {PURCHASE_LIVE ? 'Start Your Free Trial' : 'Join the waitlist / start free trial soon'}
+            </button>
+          </div>
+        </article>
+
+        <!-- 2. Family -->
+        <article class="plan-card" data-plan="CaneOS Family">
+          <div>
+            <h2 class="plan-name">CaneOS Family</h2>
+            <p class="plan-price-row" data-price-monthly="$49/month" data-price-yearly="$499/year">$49/month</p>
+            <p class="plan-price-alt" data-alt-monthly="or $499/year" data-alt-yearly="or $49/month">or $499/year</p>
+            <p class="tabular" style="font-size:0.875rem;font-weight:600;color:#004c99;margin:0 0 12px;">Annual billing: save $89/yr</p>
+            <span class="plan-seats">Up to 6 adults</span>
+            <p class="plan-who">For adult family members who want to organize life together.</p>
+            <p class="plan-lead">Everything in Individual, plus:</p>
+            <ul class="plan-list">
+              <li>Personal bots for each adult</li>
+              <li>Family coordination tools</li>
+            </ul>
+          </div>
+          <div class="plan-cta-wrap">
+            <button type="button" class="btn btn-primary btn-full" data-waitlist-pick="CaneOS Family" data-tier="family">
+              {PURCHASE_LIVE ? 'Start Your Free Trial' : 'Join the waitlist / start free trial soon'}
+            </button>
+          </div>
+        </article>
+
+        <!-- 3. Entrepreneur -->
+        <article class="plan-card featured" data-plan="CaneOS Entrepreneur">
+          <div>
+            <h2 class="plan-name">CaneOS Entrepreneur</h2>
+            <p class="plan-price-row" data-price-monthly="$99/month" data-price-yearly="$999/year">$99/month</p>
+            <p class="plan-price-alt" data-alt-monthly="or $999/year" data-alt-yearly="or $99/month">or $999/year</p>
+            <p class="tabular" style="font-size:0.875rem;font-weight:600;color:#004c99;margin:0 0 12px;">Annual billing: save $189/yr</p>
+            <span class="plan-seats">1 founder</span>
+            <p class="plan-who">For a founder starting or running a business (personal + business).</p>
+            <p class="plan-lead">Everything in Family, plus:</p>
+            <ul class="plan-list">
+              <li>Personal and business bots</li>
+              <li>Business rules &amp; launch playbooks</li>
+              <li>Safety rules for outreach</li>
+              <li>All 11 business functions</li>
+              <li>Board of Directors and Board of Advisors kits</li>
+              <li>Links to the five CCDN cost calculators by function</li>
+              <li>Funding Sources Directory (public, firm-level info only, updated monthly)</li>
+            </ul>
+            <p class="plan-addon"><strong>Optional:</strong> Family add-on, $29/month or $299/year (save $49/yr)</p>
+          </div>
+          <div class="plan-cta-wrap">
+            <button type="button" class="btn btn-primary btn-full" data-waitlist-pick="CaneOS Entrepreneur" data-tier="entrepreneur">
+              {PURCHASE_LIVE ? 'Start Your Free Trial' : 'Join the waitlist / start free trial soon'}
+            </button>
+          </div>
+        </article>
+
+        <!-- 4. Executive -->
+        <article class="plan-card" data-plan="CaneOS Executive">
+          <div>
+            <h2 class="plan-name">CaneOS Executive</h2>
+            <p class="plan-price-row" data-price-monthly="$999/month" data-price-yearly="$9,999/year">$999/month</p>
+            <p class="plan-price-alt" data-alt-monthly="or $9,999/year" data-alt-yearly="or $999/month">or $9,999/year</p>
+            <p class="tabular" style="font-size:0.875rem;font-weight:600;color:#004c99;margin:0 0 12px;">Annual billing: save $1,989/yr</p>
+            <span class="plan-seats">Up to 10 seats</span>
+            <p class="plan-who">For leadership teams that want to use AI together.</p>
+            <p class="plan-lead">Everything in Entrepreneur, plus:</p>
+            <ul class="plan-list">
+              <li>Personal and business bots for each seat</li>
+              <li>Company-wide rules</li>
+              <li>Setups by role</li>
+              <li>A quarterly briefing from Alan S. Knitowski</li>
+            </ul>
+            <p class="plan-addon"><strong>Optional:</strong> Extra seats, $99/month or $999/year each (save $189/yr per seat)</p>
+          </div>
+          <div class="plan-cta-wrap">
+            <button type="button" class="btn btn-primary btn-full" data-waitlist-pick="CaneOS Executive" data-tier="executive">
+              {PURCHASE_LIVE ? 'Start Your Free Trial' : 'Join the waitlist / start free trial soon'}
+            </button>
+          </div>
+        </article>
+      </div>
+      <TrustLines />
+
+      <p style="margin-top:20px;font-size:0.9375rem;">
+        Higher plans include all features of lower plans. Each plan also has its own number of seats. All four plans are self-serve online with no sales calls.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline define:vars={{ PURCHASE_LIVE, API_BASE }}>
+  (function () {
+    var currentPeriod = 'monthly';
+    var periodBtns = document.querySelectorAll('[data-period-btn]');
+    var priceRows = document.querySelectorAll('[data-price-monthly]');
+    var altRows = document.querySelectorAll('[data-alt-monthly]');
+
+    function setPeriod(p) {
+      currentPeriod = p;
+      periodBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-period-btn') === p ? 'true' : 'false');
+      });
+      priceRows.forEach(function (el) {
+        el.textContent = el.getAttribute(p === 'yearly' ? 'data-price-yearly' : 'data-price-monthly');
+      });
+      altRows.forEach(function (el) {
+        el.textContent = el.getAttribute(p === 'yearly' ? 'data-alt-yearly' : 'data-alt-monthly');
+      });
+    }
+
+    periodBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setPeriod(btn.getAttribute('data-period-btn'));
+      });
+    });
+
+    document.querySelectorAll('[data-waitlist-pick]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        if (!PURCHASE_LIVE) return;
+        var tier = btn.getAttribute('data-tier');
+        btn.disabled = true;
+        var origText = btn.textContent;
+        btn.textContent = 'Opening Checkout...';
+        try {
+          var res = await fetch(API_BASE + '/checkout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              tier: tier,
+              interval: currentPeriod,
+              attribution: (function () {
+                try { return window.CaneOSAttribution ? window.CaneOSAttribution.get() || undefined : undefined; }
+                catch (_err) { return undefined; }
+              })(),
+            }),
+          });
+          var data = await res.json();
+          if (res.ok && data.url) {
+            window.location.href = data.url;
+            return;
+          }
+          alert(data.error || 'Checkout could not be started right now.');
+        } catch (_err) {
+          alert('Could not reach checkout right now. Please try again.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      });
+    });
+  })();
+</script>
+
+<style>
+  .start-hero { padding: 40px 0 32px; text-align: center; }
+  .start-hero h1 { margin: 0 auto; text-wrap: balance; }
+  .start-hero .hero-sub-main { margin: 16px auto 0; max-width: 60ch; }
+  .start-hero .hero-actions-top { margin-top: 20px; justify-content: center; }
+  .start-hero :global(.trust-lines) { justify-content: center; margin-top: 20px; }
+  .start-video { max-width: 864px; }
+  .start-video .hero-video-title { font-size: 1.25rem; margin: 0 0 12px; text-align: center; }
+  .video-slot-hero { margin: 0 auto; max-width: none; }
+  .video-slot-hero video { width: 100%; height: auto; aspect-ratio: 16 / 9; display: block; }
+  #plans { scroll-margin-top: 84px; }
+  @media (max-width: 760px) {
+    .start-hero { padding: 24px 0; }
+    .start-hero h1 { font-size: 1.75rem; line-height: 1.2; }
+    #plans { scroll-margin-top: 16px; }
+  }
+</style>

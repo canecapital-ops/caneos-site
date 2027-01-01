@@ -36,6 +36,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <li>Auto-renewal consent records and billing status (payment card details are processed and held by Stripe, not stored on Cane Capital servers)</li>
         <li>Records of updates limited to a short part of your CaneOS access code, the time of the update, and which update you received</li>
         <li>Campaign attribution: campaign parameters (UTM), the first page you visited, and the time of that first visit. We store this in your browser for 30 days using local storage or a cookie and send it to Stripe Checkout if you start a trial or subscription.</li>
+        <li>Advertising measurement: on our advertising pages (/start/ and the Pricing Page) and the page shown after checkout, we use advertising tags and pixels from Microsoft Advertising, Google Ads, Meta and X to measure ad visits, checkout starts and trial starts, and we store ad click IDs (such as gclid, msclkid, fbclid and twclid) in your browser for the session and send them to Stripe Checkout with your campaign parameters.</li>
       </ul>
 
       <h2>3. Your bots' data stays in your own Grok Bot account</h2>

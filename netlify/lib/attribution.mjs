@@ -1,4 +1,7 @@
 export const UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+// Ad click ids (Google, Microsoft, Meta, X). Stripe metadata values are limited to 500 characters.
+export const CLICK_ID_FIELDS = ['gclid', 'msclkid', 'fbclid', 'twclid'];
+export const METADATA_VALUE_MAX = 500;
 const TTL = 30 * 24 * 60 * 60 * 1000;
 const CLOCK_SKEW = 24 * 60 * 60 * 1000;
 
@@ -9,6 +12,10 @@ export function validateAttribution(input, { now = Date.now(), checkExpiry = tru
   for (const field of UTM_FIELDS) {
     const v = input[field];
     if (typeof v === 'string' && /^[A-Za-z0-9_.-]{1,100}$/.test(v)) out[field] = v;
+  }
+  for (const field of CLICK_ID_FIELDS) {
+    const v = input[field];
+    if (typeof v === 'string' && v.length >= 1 && v.length <= METADATA_VALUE_MAX && /^[A-Za-z0-9_.\-~]+$/.test(v)) out[field] = v;
   }
   if (Object.keys(out).length === 0) return {};
 

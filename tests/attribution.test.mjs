@@ -16,7 +16,7 @@ const { default: checkout } = await import('../netlify/functions/checkout.mjs');
 
 const DAY = 86400000;
 function browser({ localBlocked = false } = {}) {
-  const state = { local: new Map(), cookies: '', cookieWrites: [] };
+  const state = { local: new Map(), session: new Map(), cookies: '', cookieWrites: [] };
   function open(url) {
     const document = {
       get cookie() { return state.cookies; },
@@ -29,7 +29,11 @@ function browser({ localBlocked = false } = {}) {
       getItem(k) { if (localBlocked) throw new Error('blocked'); return state.local.has(k) ? state.local.get(k) : null; },
       setItem(k, v) { if (localBlocked) throw new Error('blocked'); state.local.set(k, v); },
     };
-    const window = { localStorage, document, location: new URL(url, 'https://www.os.cane.capital'), URLSearchParams };
+    const sessionStorage = {
+      getItem(k) { return state.session.has(k) ? state.session.get(k) : null; },
+      setItem(k, v) { state.session.set(k, v); },
+    };
+    const window = { localStorage, sessionStorage, document, location: new URL(url, 'https://www.os.cane.capital'), URLSearchParams };
     vm.runInNewContext(source, { window, URLSearchParams });
     return window.CaneOSAttribution;
   }
@@ -66,6 +70,8 @@ test('keeps first touch across pages until 30 days expire', () => {
     const v = JSON.parse(b.state.local.get(k));
     v.first_touch_at = new Date(Date.now() - days * DAY).toISOString();
     b.state.local.set(k, JSON.stringify(v));
+    // A new browser session starts after days pass, so session-scoped ads attribution is gone.
+    if (days >= 30) b.state.session.clear();
   };
   age(29);
   assert.equal(b.open('/pricing/?utm_source=x').get().utm_source, 'facebook');
