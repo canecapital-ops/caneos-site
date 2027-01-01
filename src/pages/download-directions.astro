@@ -37,7 +37,7 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
       <p class="eyebrow">Path A</p>
       <h2>I'm new to Grok Bot</h2>
 
-      <h3>A1. Get Grok Bot</h3>
+      <h3>Step 1: Get Grok Bot and sign in</h3>
       <ol class="dir-steps">
         <li>
           Go to the <a href={B + 'help/#install-paths'}>Help &amp; FAQ page</a>. In the <strong>New to Grok Bot?</strong> box, choose <strong>Get Grok Bot</strong>. That button opens our Grok Bot invitation link. The note under it says: "We earn a credit if you sign up through this link."
@@ -46,7 +46,7 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
         <li>Finish signing up on the screens that follow, using the email address you want for your Grok Bot account.</li>
       </ol>
 
-      <h3>A2. Download and install Grok Bot</h3>
+      <h4 class="dir-sub">Download and install Grok Bot</h4>
       <div class="dir-cols">
         <div class="dir-col">
           <h4>On a desktop computer (Windows)</h4>
@@ -70,7 +70,7 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
       </div>
       <p class="fine-print">Grok Bot is free to download. Any Grok Bot plan fees are separate from CaneOS.</p>
 
-      <h3>A3. Sign in and finish the free setup</h3>
+      <h4 class="dir-sub">Sign in and finish the free setup</h4>
       <div class="dir-cols">
         <div class="dir-col">
           <h4>On a desktop computer (Windows)</h4>
@@ -92,7 +92,7 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
         </div>
       </div>
 
-      <h3>A4. Start your CaneOS free trial</h3>
+      <h3>Step 2: Start your CaneOS free trial from the <a href={B + 'pricing/'}>Pricing Page</a></h3>
       <ol class="dir-steps">
         <li>Open the CaneOS <a href={B + 'pricing/'}>Pricing Page</a>.</li>
         <li>Choose <strong>Monthly</strong> or <strong>Yearly</strong>.</li>
@@ -101,7 +101,7 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
         <li>Open your welcome email, <strong>Your CaneOS subscriber key and install steps</strong>, and copy your subscriber key. You can also open <a href={B + 'account/'}>My Account</a>, enter your billing email under <strong>Billing email address</strong>, choose <strong>Email sign-in link</strong>, open the link in your email, and choose <strong>Reveal key once</strong>.</li>
       </ol>
 
-      <h3>A5. Install CaneOS with your key</h3>
+      <h3>Step 3: Install CaneOS with your key using the install steps under “Already have Grok Bot?”</h3>
       <p>Continue with <a href="#install">Install CaneOS with your key</a> below.</p>
     </div>
   </section>
@@ -123,7 +123,7 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
       <p class="fine-print">Already started your trial? Skip to B2.</p>
 
       <h3>B2. Install CaneOS with your key</h3>
-      <p>Continue with <a href="#install">Install CaneOS with your key</a> below. It walks through the three install steps in order: save your subscriber key in your Grok Bot Vault as an environment secret, install the CaneOS stub skills once, then talk to your Chief of Staff in plain words.</p>
+      <p>Continue with <a href="#install">Install CaneOS with your key</a> below. It walks through the three install steps in order: save your subscriber key into your Grok Bot Vault as an environment secret, install the CaneOS stub skills once, then talk to your Chief of Staff in plain words.</p>
     </div>
   </section>
 
@@ -131,11 +131,10 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
     <div class="container prose">
       <p class="eyebrow">Both paths</p>
       <h2>Install CaneOS with your key</h2>
-      <p>Do these steps in your Grok Bot chat. Type each message below as written.</p>
       <p>These are the same three install steps, one action at a time. Do them in your Grok Bot chat, in this order.</p>
       <ol class="dir-steps install-three">
         <li>
-          <strong>Save your subscriber key in your Grok Bot Vault as an environment secret. Never paste your key directly into a skill file.</strong>
+          <strong>Save your subscriber key into your Grok Bot Vault as an environment secret. Never paste your key directly into a skill file.</strong>
           <ol class="sub-steps">
             <li>Open the chat with your Bot.</li>
             <li>
@@ -150,7 +149,7 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
           </ol>
         </li>
         <li>
-          <strong>Install the CaneOS stub skills once. Your local safety guardrails stay locked on your side.</strong>
+          <strong>Install the CaneOS stub skills once. Your local safety guardrails stay permanently locked on your side for full protection.</strong>
           <ol class="sub-steps">
             <li>
               Type this message and send it:
@@ -159,7 +158,7 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
           </ol>
         </li>
         <li>
-          <strong>Talk to your Chief of Staff in plain words. Monthly updates arrive automatically.</strong>
+          <strong>Talk to your Chief of Staff in plain words, as it manages everything across all your bots. Monthly updates arrive automatically from there with new skills and capabilities added all the time.</strong>
           <ol class="sub-steps">
             <li>
               Type this message and send it:
@@ -283,6 +282,7 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
     text-align: center;
   }
   h3 { margin-top: 24px; }
+  .dir-sub { margin: 20px 0 12px; font-size: 1rem; color: #0f172a; }
   @media (max-width: 760px) {
     .dir-cols { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .dir-col { padding: 16px; }
