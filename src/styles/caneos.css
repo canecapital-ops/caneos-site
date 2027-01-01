@@ -257,6 +257,16 @@ p {
   color: var(--text-secondary);
   max-width: 60ch;
 }
+.pricing-intro {
+  max-width: 100%;
+  text-wrap: balance;
+}
+@media (min-width: 761px) {
+  .pricing-intro {
+    white-space: nowrap;
+    font-size: min(1.0625rem, 1.6vw);
+  }
+}
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
@@ -813,6 +823,24 @@ tr:last-child td {
   display: block;
   width: 100%;
   height: auto;
+}
+.video-slot video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #f8fafc;
+}
+@media (max-width: 760px) {
+  .video-slot {
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .video-slot video {
+    aspect-ratio: 9 / 16;
+  }
 }
 .video-slot figcaption {
   padding: 12px 16px;
