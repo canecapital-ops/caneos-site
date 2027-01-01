@@ -1,6 +1,6 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import NewsletterStrip from '../components/NewsletterStrip.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsletterStrip from '../../components/NewsletterStrip.astro';
 
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const checkCmd = `B=https://caneos-updates.apps.grok.bot
@@ -12,7 +12,7 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
 <BaseLayout
   title="Download Directions — CaneOS"
   description="Click-by-click directions for installing CaneOS in Grok Bot: get Grok Bot, start your CaneOS free trial, save your subscriber key, install CaneOS, and confirm it worked."
-  canonicalPath="/download-directions/"
+  canonicalPath="/help/directions/"
 >
   <section class="section section-tint">
     <div class="container prose">
@@ -37,7 +37,7 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
       <p class="eyebrow">Path A</p>
       <h2>I'm new to Grok Bot</h2>
 
-      <h3>Step 1: Get Grok Bot and sign in</h3>
+      <h3>Step 1: Download Grok Bot and sign in</h3>
       <ol class="dir-steps">
         <li>
           Go to the <a href={B + 'help/#install-paths'}>Help &amp; FAQ page</a>. In the <strong>New to Grok Bot?</strong> box, choose <strong>Get Grok Bot</strong>. That button opens our Grok Bot invitation link. The note under it says: "We earn a credit if you sign up through this link."
@@ -205,7 +205,7 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
     </div>
   </section>
 
-  <NewsletterStrip sourcePage="/download-directions/" />
+  <NewsletterStrip sourcePage="/help/directions/" />
 </BaseLayout>
 
 <style>

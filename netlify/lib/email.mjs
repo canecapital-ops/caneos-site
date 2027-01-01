@@ -142,7 +142,8 @@ export async function sendSetupEmail({ to, tier, access, subscriberKey, accountU
     '3. Whenever a skill runs, it loads the latest signed CaneOS instructions automatically using your subscriber key and keeps a cached last-good copy.',
     '4. Talk to your Chief of Staff in plain words. Monthly updates arrive automatically.',
     '',
-    'Need step-by-step help? Follow the Download Directions: https://www.os.cane.capital/download-directions/',
+    'Full Directions: https://www.os.cane.capital/help/directions/',
+    'Need extra help? Full Directions, menu by menu, also arrive by email when you sign up.',
     '',
     'Manage your account, billing, or rotate your key anytime:',
     accountUrl,
@@ -186,7 +187,10 @@ export async function sendSetupEmail({ to, tier, access, subscriberKey, accountU
       <li>Each skill automatically fetches the current signed content using your key and keeps a cached last-good copy.</li>
       <li>Talk to your Chief of Staff in plain words. Monthly updates arrive automatically.</li>
     </ol>
-    <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#334155;">Need step-by-step help? Follow the <a href="https://www.os.cane.capital/download-directions/" style="color:#0066CC;">Download Directions</a>.</p>
+    <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:4px;padding:16px;margin:0 0 20px;">
+      <h2 style="margin:0 0 8px;font-size:16px;color:#0F172A;">Full Directions</h2>
+      <p style="margin:0;font-size:14px;line-height:1.6;color:#334155;">Need extra help? <a href="https://www.os.cane.capital/help/directions/" style="color:#0066CC;">Full Directions</a>, menu by menu, also arrive by email when you sign up.</p>
+    </div>
     <p style="margin:0 0 20px;">
       <a href="${escapeHtml(accountUrl)}" style="display:inline-block;background:#0066CC;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:4px;">Open My Account</a>
     </p>
