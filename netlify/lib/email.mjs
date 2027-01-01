@@ -263,7 +263,7 @@ export async function sendMagicLinkEmail({ to, magicUrl, expiresMinutes = 15 }) 
     <h1 style="margin:0 0 12px;font-size:22px;line-height:1.25;color:#0F172A;">Sign in to CaneOS</h1>
     <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#334155;">Click the button below to open your CaneOS account. This link expires in ${expiresMinutes} minutes and works once.</p>
     <p style="margin:0 0 20px;">
-      <a href="${escapeHtml(magicUrl)}" style="display:inline-block;background:#0066CC;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:4px;">Sign in to My Account</a>
+      <a href="${escapeHtml(magicUrl)}" style="display:inline-block;background:#0066CC;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:4px;">Sign In to My Account</a>
     </p>
     <p style="margin:0 0 12px;font-size:12px;color:#64748B;word-break:break-all;">Or copy this link: ${escapeHtml(magicUrl)}</p>
     <p style="margin:0;font-size:12px;color:#64748B;">If you did not request this email, you can ignore it. Support: support@cane.capital</p>
