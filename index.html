@@ -11,7 +11,7 @@ Safety rules are stored locally and locked on your side. Remote monthly updates 
 Every tier includes an always-on computer skill and rule: keep one PC or laptop always on and never sleeping, with the display off after short idle and password lock on wake, for long or heavy jobs, sites that block cloud IPs, and background tasks. Every action there still requires your approval, and running locally does not reduce AI usage.
 </p> <p>
 Each month, your bots automatically load the latest verified instructions and guides using your subscriber key. On Entrepreneur and Executive, the Funding Sources Directory also refreshes monthly with new sources, closed programs, and updated deadlines.
-</p> </div> </div> </div> </section> <section class="section" id="questions"> <div class="container"> <p class="eyebrow">Popular questions</p> <h2>Quick answers before launch</h2> <div class="grid-3" style="margin-top:24px;"> <div class="card"> <h3 class="card-title">I'm new to AI. Can I use CaneOS?</h3> <p>Yes. CaneOS is made for adults new to AI. Your bots come with their instructions ready. Start by talking to your Chief of Staff in plain words.</p> </div> <div class="card"> <h3 class="card-title">Can CaneOS send messages or spend money on its own?</h3> <p>No. Your bots show you each message before sending it and ask before buying, booking, canceling, signing up, or deleting anything.</p> </div> <div class="card"> <h3 class="card-title">Do I need Grok Bot?</h3> <p>Yes. CaneOS runs in Grok Bot. Any Grok Bot fees are separate. Available for adults 18+ in the United States at launch.</p> </div> </div> <div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:12px;"> <a href="/help/" class="btn btn-secondary">Read all Help &amp; FAQ</a> <a href="/pricing/" class="btn btn-primary">Join the waitlist / start free trial soon</a> </div> </div> </section> <section class="newsletter-band" id="newsletter" aria-labelledby="newsletter-heading"> <div class="container"> <div class="newsletter-inner"> <p class="eyebrow">Free monthly updates</p> <h2 id="newsletter-heading">Get the free CaneOS newsletter</h2> <p>Once a month, see what's new in CaneOS and learn one simple way to use your AI team.</p> <form class="form-inline" data-caneos-newsletter-form data-endpoint="https://timely-manatee-135d41.netlify.app/" data-source-page="/" novalidate> <input type="hidden" name="form-name" value="caneos-newsletter"> <div class="hp-field" aria-hidden="true"> <label for="nl-hp-">Leave this field blank</label> <input id="nl-hp-" name="bot-field" tabindex="-1" autocomplete="off"> </div> <div class="form-group"> <label for="nl-email-">Email address</label> <input id="nl-email-" class="form-input" type="email" name="email" required autocomplete="email" placeholder="you@example.com"> </div> <button type="submit" class="btn btn-primary">Send me the newsletter</button> </form> <p class="form-msg" data-nl-status role="status" aria-live="polite"></p> <p class="fine-print">
+</p> </div> </div> </div> </section> <section class="section" id="questions"> <div class="container"> <p class="eyebrow">Popular questions</p> <h2>Quick answers before launch</h2> <div class="grid-3" style="margin-top:24px;"> <div class="card"> <h3 class="card-title">I'm new to AI. Can I use CaneOS?</h3> <p>Yes. CaneOS is made for adults new to AI. Your bots come with their instructions ready. Start by talking to your Chief of Staff in plain words.</p> </div> <div class="card"> <h3 class="card-title">Can CaneOS send messages or spend money on its own?</h3> <p>No. Your bots show you each message before sending it and ask before buying, booking, canceling, signing up, or deleting anything.</p> </div> <div class="card"> <h3 class="card-title">Do I need Grok Bot?</h3> <p>Yes. CaneOS runs in Grok Bot. Any Grok Bot fees are separate. Available for adults 18+ in the United States at launch.</p> </div> </div> <div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:12px;"> <a href="/help/" class="btn btn-secondary">Read all Help &amp; FAQ</a> <a href="/pricing/" class="btn btn-primary">Join the waitlist / start free trial soon</a> </div> </div> </section> <section class="newsletter-band" id="newsletter" aria-labelledby="newsletter-heading"> <div class="container"> <div class="newsletter-inner"> <p class="eyebrow">Free monthly updates</p> <h2 id="newsletter-heading">Get the free CaneOS newsletter</h2> <p>Once a month, see what's new in CaneOS and learn one simple way to use your AI team.</p> <form class="form-inline" name="caneos-newsletter" method="POST" action="https://timely-manatee-135d41.netlify.app/" data-caneos-newsletter-form data-endpoint="https://timely-manatee-135d41.netlify.app/" data-source-page="/" netlify-honeypot="bot-field" novalidate> <input type="hidden" name="form-name" value="caneos-newsletter"> <input type="hidden" name="source_page" value="/"> <input type="hidden" name="consent_text_version" value="newsletter-v1-2026-12-31"> <input type="hidden" name="submitted_at" value=""> <div class="hp-field" aria-hidden="true"> <label for="nl-hp-">Leave this field blank</label> <input id="nl-hp-" name="bot-field" tabindex="-1" autocomplete="off"> </div> <div class="form-group"> <label for="nl-email-">Email address</label> <input id="nl-email-" class="form-input" type="email" name="email" required autocomplete="email" placeholder="you@example.com"> </div> <button type="submit" class="btn btn-primary">Send me the newsletter</button> </form> <p class="form-msg" data-nl-status role="status" aria-live="polite"></p> <p class="fine-print">
 Free. Monthly email, plus an occasional short update. For adults 18+. Unsubscribe anytime. See our <a href="/privacy/">Privacy Policy</a>.
 </p> </div> </div> </section> <script>
   (function () {
@@ -19,44 +19,24 @@ Free. Monthly email, plus an occasional short update. For adults 18+. Unsubscrib
     window.__caneosNewsletterBound = true;
     document.querySelectorAll('[data-caneos-newsletter-form]').forEach(function (form) {
       form.addEventListener('submit', function (e) {
-        e.preventDefault();
         var status = form.parentElement.querySelector('[data-nl-status]');
         var emailInput = form.querySelector('input[name="email"]');
-        var hpInput = form.querySelector('input[name="bot-field"]');
-        var btn = form.querySelector('button[type="submit"]');
         var email = (emailInput.value || '').trim();
-        if (hpInput && hpInput.value) return;
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          e.preventDefault();
           status.textContent = 'Enter a valid email address.';
           status.className = 'form-msg err';
           emailInput.focus();
           return;
         }
-        btn.disabled = true;
+        emailInput.value = email;
+        form.querySelector('input[name="submitted_at"]').value = new Date().toISOString();
+        // Native POST: only Netlify's success redirect shows the confirmation page.
         status.textContent = 'Saving your signup...';
         status.className = 'form-msg';
-        var body = new URLSearchParams({
-          'form-name': 'caneos-newsletter',
-          'email': email,
-          'source_page': form.getAttribute('data-source-page') || window.location.pathname,
-          'consent_text_version': 'newsletter-v1-2026-12-31',
-          'submitted_at': new Date().toISOString()
-        });
-        fetch(form.getAttribute('data-endpoint'), {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: body.toString()
-        }).then(function () {
-          status.textContent = "You're on the list for the free monthly CaneOS newsletter.";
-          status.className = 'form-msg ok';
-          emailInput.value = '';
-          btn.disabled = false;
-        }).catch(function () {
-          status.textContent = "We couldn't complete your signup. Please try again later.";
-          status.className = 'form-msg err';
-          btn.disabled = false;
-        });
+      });
+      window.addEventListener('pageshow', function (e) {
+        if (e.persisted) form.parentElement.querySelector('[data-nl-status]').textContent = '';
       });
     });
   })();
