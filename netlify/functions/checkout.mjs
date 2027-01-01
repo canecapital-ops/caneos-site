@@ -87,6 +87,7 @@ export default async function handler(req) {
     const siteBase = (process.env.SITE_URL || 'https://www.os.cane.capital').replace(/\/+$/, '');
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
+      adaptive_pricing: { enabled: true },
       ...(attributionId ? { client_reference_id: attributionId } : {}),
       line_items: lineItems,
       customer_email: email,
