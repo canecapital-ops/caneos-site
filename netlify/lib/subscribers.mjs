@@ -1,4 +1,5 @@
 import { getJSON, setJSON, deleteKey } from './store.mjs';
+import { isMonitoringRecord } from './monitoring.mjs';
 import { generateSubscriberKey, hashKey, keyPrefix } from './keys.mjs';
 import { extractTierAndAddonsFromItems, isBillingCountryAllowed } from './plans.mjs';
 import { withAttribution } from './attribution.mjs';
@@ -35,8 +36,10 @@ export async function saveSubscriber(record) {
   if (prior?.status === 'revoked' && prior.key_sha256 && prior.key_sha256 === record.key_sha256) {
     record = { ...record, status: 'revoked', stripe_status: 'revoked' };
   }
+  const monitoring = isMonitoringRecord(record) || isMonitoringRecord(prior);
   const clean = {
     ...record,
+    ...(monitoring ? { monitoring: true, internal: true } : {}),
     email,
     updated_at: new Date().toISOString(),
   };
@@ -49,12 +52,13 @@ export async function saveSubscriber(record) {
       paid_through: clean.paid_through || null,
       addons: clean.addons || [],
       customer_ref: clean.customer_id || null,
+      ...(monitoring ? { monitoring: true, internal: true } : {}),
       updated_at: clean.updated_at,
     });
   }
   await setJSON('subscribers', 'email:' + email, clean);
   if (clean.customer_id) {
-    await setJSON('subscribers', 'cust:' + clean.customer_id, { email });
+    await setJSON('subscribers', 'cust:' + clean.customer_id, { email, ...(monitoring ? { monitoring: true, internal: true } : {}) });
   }
   return clean;
 }
@@ -123,6 +127,7 @@ async function ensureKeyAndNotify(sub, { mode, sendEmailNow = true } = {}) {
     // Store one-time reveal copy so user can reveal it ONCE on /account/, then it is deleted
     await setJSON('pending_reveal', 'email:' + sub.email, {
       key: plainKey,
+      ...(isMonitoringRecord(sub) ? { monitoring: true, internal: true } : {}),
       created_at: sub.key_issued_at,
     });
   }
@@ -131,7 +136,7 @@ async function ensureKeyAndNotify(sub, { mode, sendEmailNow = true } = {}) {
 
 
   let emailRes = null;
-  if (newlyIssued && sendEmailNow && plainKey) {
+  if (newlyIssued && sendEmailNow && plainKey && !isMonitoringRecord(saved)) {
     emailRes = await sendSetupEmail({
       to: saved.email,
       tier: saved.tier,

@@ -41,7 +41,7 @@ export function encodeBlobKey(key) {
   return 'encoded:' + Buffer.from(k, 'utf8').toString('hex');
 }
 
-function decodeBlobKey(key) {
+export function decodeBlobKey(key) {
   return key.startsWith('encoded:') ? Buffer.from(key.slice(8), 'hex').toString('utf8') : key;
 }
 

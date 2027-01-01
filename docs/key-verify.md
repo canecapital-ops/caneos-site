@@ -135,3 +135,7 @@ Rate limiting is per function instance: 1,200 authenticated requests per IP per 
 ## Test records
 
 `node scripts/seed-test-keys.mjs` writes two generated test keys only to `/home/box/shared/secrets/caneos-test-keys.txt` (mode 600) and stores their records in Netlify Blobs. The script prints only hashes and entitlement data. Re-running it reuses the same keys. Remove both seeded records from `caneos-keys` before the live launch.
+
+## Live monitoring records
+
+The daily live health check and Playbook's daily update-server check use the dedicated monitoring keys in `/home/box/shared/secrets/caneos-monitoring-keys.txt` (mode 600): `active_full` and `past_due`. These records have `monitoring: true` and `internal: true`, and use reserved `monitoring_` customer references. They have no Stripe customer or subscription. `netlify/lib/monitoring.mjs` excludes them from customer and revenue counts and from first-conversion detection. Go-live cleanup and rollback restoration preserve them. Do not mark these records as `test_seed`.

@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { getStore } from '@netlify/blobs';
+import { isMonitoringRecord } from '../netlify/lib/monitoring.mjs';
 import { generateSubscriberKey, hashKey, isValidKeyFormat } from '../netlify/lib/keys.mjs';
 
 const dir = '/home/box/shared/secrets';
@@ -58,6 +59,10 @@ const records = {
 };
 
 const store = open();
+for (const rec of Object.values(records)) {
+  const existing = await store.get(rec.key_sha256, { type: 'json' });
+  if (isMonitoringRecord(existing) || isMonitoringRecord(rec)) throw new Error('Refusing to overwrite an internal monitoring record');
+}
 for (const rec of Object.values(records)) await store.setJSON(rec.key_sha256, rec);
 
 const reader = open();

@@ -4,6 +4,9 @@
 // Usage: node scripts/revenue-path-health.mjs
 // Exits 0 if all checks pass, 1 otherwise. Prints JSON; never prints secrets or Checkout URLs.
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { hashKey, isValidKeyFormat } from '../netlify/lib/keys.mjs';
 import crypto from 'node:crypto';
 import { isBillingCountryAllowed } from '../netlify/lib/plans.mjs';
 
@@ -134,6 +137,81 @@ await check('live Checkout Session creation and expiration', async () => {
     }
   }
   return { session: id, status: 'expired', charged: false };
+});
+
+
+await check('monitoring keys and update server', async () => {
+  const file = process.env.CANEOS_MONITORING_KEYS_FILE || '/home/box/shared/secrets/caneos-monitoring-keys.txt';
+  const keys = Object.fromEntries(fs.readFileSync(file, 'utf8').trim().split('\n').map(line => {
+    const i = line.indexOf('=');
+    return [line.slice(0, i), line.slice(i + 1)];
+  }));
+  const secret = fs.readFileSync(process.env.CANEOS_KEY_VERIFY_SECRET_FILE || '/home/box/shared/secrets/caneos-key-verify-secret', 'utf8').trim();
+  const results = {};
+  for (const name of ['active_full', 'past_due']) {
+    const key = keys[name];
+    ensure(isValidKeyFormat(key) && key.startsWith('cos_live_'), 'missing or invalid ' + name + ' monitoring key');
+    const headers = { Authorization: 'Bearer ' + secret };
+    const r = await post('/key/verify', { key_sha256: hashKey(key) }, headers);
+    ensure(r.status === 200, name + ' verification HTTP ' + r.status);
+    const m = await request('https://caneos-updates.apps.grok.bot/v1/manifest', { headers: { Authorization: 'Bearer ' + key } });
+    if (name === 'active_full') {
+      ensure(r.body?.valid === true && r.body?.access === 'full' && r.body?.status === 'active', 'active monitoring key does not have valid full access');
+      ensure(m.status === 200, 'active monitoring key update manifest HTTP ' + m.status);
+      const manifest = await m.json();
+      results[name] = { verify_http: r.status, valid: true, access: r.body.access, update_http: m.status, release: manifest.release };
+    } else {
+      ensure(r.body?.valid === false && r.body?.status === 'past_due', 'past-due monitoring key did not return invalid past_due');
+      ensure(m.status === 403, 'past-due monitoring key update manifest HTTP ' + m.status + ', expected 403');
+      results[name] = { verify_http: r.status, valid: false, status: r.body.status, update_http: m.status };
+    }
+  }
+  return results;
+});
+
+await check('customer and revenue counts excluding monitoring', async () => {
+  const { getStore } = await import('@netlify/blobs');
+  const { countStoredSubscribers, summarizeCaneOSRevenue, isMonitoringRecord } = await import('../netlify/lib/monitoring.mjs');
+  const { decodeBlobKey } = await import('../netlify/lib/store.mjs');
+  let token = process.env.NETLIFY_AUTH_TOKEN;
+  if (!token) {
+    const cfg = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.config/netlify/config.json'), 'utf8'));
+    token = cfg.users?.[cfg.userId]?.auth?.token;
+  }
+  ensure(token, 'Netlify authorization is missing');
+  async function stored(name) {
+    const s = getStore({ name: 'caneos-' + name, siteID: '9ce445b2-2a6c-4a4c-bb4c-06618d03d119', token, consistency: 'strong' });
+    const { blobs } = await s.list();
+    const out = [];
+    for (const b of blobs) out.push({ key: decodeBlobKey(b.key), value: await s.get(b.key, { type: 'json' }) });
+    return out;
+  }
+  async function allStripe(endpoint) {
+    const out = [];
+    let after = '';
+    for (;;) {
+      const page = await stripe(endpoint + (endpoint.includes('?') ? '&' : '?') + 'limit=100' + (after ? '&starting_after=' + encodeURIComponent(after) : ''));
+      out.push(...page.data);
+      if (!page.has_more) return out;
+      ensure(page.data.length > 0, 'Stripe pagination returned an empty page');
+      after = page.data[page.data.length - 1].id;
+    }
+  }
+  const storedData = { subscribers: await stored('subscribers'), keys: await stored('keys') };
+  const monitoring = Object.fromEntries(fs.readFileSync(process.env.CANEOS_MONITORING_KEYS_FILE || '/home/box/shared/secrets/caneos-monitoring-keys.txt', 'utf8').trim().split('\n').map(line => {
+    const i = line.indexOf('='); return [line.slice(0, i), line.slice(i + 1)];
+  }));
+  for (const name of ['active_full', 'past_due']) {
+    const rec = storedData.keys.find(r => r.key === hashKey(monitoring[name] || ''))?.value;
+    ensure(rec?.monitoring === true && isMonitoringRecord(rec), name + ' stored key is not marked as monitoring');
+  }
+  const priceIds = Object.values(ids.prices).map(p => p.id);
+  const subscriptions = await allStripe('subscriptions?status=all');
+  const invoices = await allStripe('invoices?status=paid');
+  return {
+    stored: countStoredSubscribers(storedData),
+    stripe: summarizeCaneOSRevenue({ subscriptions, invoices, priceIds }),
+  };
 });
 
 const ok = results.every(r => r.ok);

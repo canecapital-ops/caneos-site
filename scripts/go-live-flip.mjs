@@ -29,6 +29,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { getStore } from '@netlify/blobs';
 import { isBillingCountryAllowed } from '../netlify/lib/plans.mjs';
+import { isMonitoringRecord } from '../netlify/lib/monitoring.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_ID = '9ce445b2-2a6c-4a4c-bb4c-06618d03d119';
@@ -130,6 +131,37 @@ async function planCleanup() {
     if (email && sandboxEmails.has(email)) remove.push({ store: 'pending_reveal', ...r, reason: 'sandbox pending reveal' });
     else keep.push({ store: 'pending_reveal', ...r });
   }
+  // Protect all records belonging to an internal monitoring subscriber, including indexes.
+  const protectedRecords = [...subs, ...keys, ...reveals].filter(r => isMonitoringRecord(r.value, r.key));
+  const protectedCustomers = new Set();
+  const protectedEmails = new Set();
+  const protectedHashes = new Set();
+  for (const r of protectedRecords) {
+    const v = r.value || {};
+    const d = decodeBlobKey(r.key);
+    for (const c of [v.customer_id, v.customer_ref]) if (c) protectedCustomers.add(c);
+    if (d.startsWith('cust:')) protectedCustomers.add(d.slice(5));
+    if (v.email) protectedEmails.add(String(v.email).toLowerCase());
+    if (d.startsWith('email:')) protectedEmails.add(d.slice(6).toLowerCase());
+    if (v.key_sha256) protectedHashes.add(v.key_sha256);
+  }
+  const isProtected = (r) => {
+    const v = r.value || {};
+    const d = decodeBlobKey(r.key);
+    return isMonitoringRecord(v, r.key)
+      || [v.customer_id, v.customer_ref].some(c => c && protectedCustomers.has(c))
+      || (d.startsWith('cust:') && protectedCustomers.has(d.slice(5)))
+      || (v.email && protectedEmails.has(String(v.email).toLowerCase()))
+      || (d.startsWith('email:') && protectedEmails.has(d.slice(6).toLowerCase()))
+      || (v.key_sha256 && protectedHashes.has(v.key_sha256));
+  };
+  for (let i = remove.length - 1; i >= 0; i--) {
+    if (isProtected(remove[i])) {
+      const { reason, ...r } = remove[i];
+      remove.splice(i, 1);
+      keep.push(r);
+    }
+  }
   return { remove, keep, totals: { subscribers_store: subs.length, keys_store: keys.length, pending_reveal_store: reveals.length } };
 }
 
@@ -170,7 +202,11 @@ async function cleanup({ dryRun }) {
   fs.writeSync(fd, JSON.stringify({ saved_at: new Date().toISOString(), records: plan.remove.map(({ store, key, value }) => ({ store, key, value })) }, null, 2));
   fs.closeSync(fd);
   fs.chmodSync(BLOB_BACKUP, 0o600);
-  for (const r of plan.remove) await blobStore(r.store).delete(r.key);
+  for (const r of plan.remove) {
+    const current = await blobStore(r.store).get(r.key, { type: 'json' });
+    if (isMonitoringRecord(current, r.key)) throw new Error('Cleanup stopped: monitoring record detected');
+    await blobStore(r.store).delete(r.key);
+  }
   const after = await planCleanup();
   log('Deleted ' + plan.remove.length + ' records; backup at ' + BLOB_BACKUP + '; remaining removable: ' + after.remove.length);
   return plan;
@@ -328,7 +364,11 @@ async function smoke() {
 async function restoreBlobs() {
   if (!fs.existsSync(BLOB_BACKUP)) throw new Error('No blob backup at ' + BLOB_BACKUP);
   const b = JSON.parse(fs.readFileSync(BLOB_BACKUP, 'utf8'));
-  for (const r of b.records) await blobStore(r.store).setJSON(r.key, r.value);
+  for (const r of b.records) {
+    const current = await blobStore(r.store).get(r.key, { type: 'json' });
+    if (isMonitoringRecord(current, r.key)) continue;
+    await blobStore(r.store).setJSON(r.key, r.value);
+  }
   log('Restored ' + b.records.length + ' Blob records from backup');
 }
 
