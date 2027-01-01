@@ -8,13 +8,15 @@ Lost access or need to recover your account? Request a fresh sign-in link to you
 Manage billing opens the Stripe Customer Portal where you can update your card, view invoices, change plans, or cancel anytime with one click.
 </p> </article> <!-- Subscriber Key Card --> <article class="card" style="padding:24px;"> <p class="eyebrow">Subscriber key</p> <h2 style="margin-bottom:8px;">Automatic monthly updates</h2> <p style="font-size:0.9375rem;color:#334155;margin-bottom:16px;">
 Your subscriber key is shown in full only once. We store only a SHA-256 hash on our servers. If you need a fresh key later, rotate it below.
-</p> <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:12px 14px;margin-bottom:16px;"> <code id="acct-key-display" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.9rem;color:#0f172a;word-break:break-all;">cos_••••••••</code> </div> <div style="display:flex;flex-wrap:wrap;gap:10px;"> <button type="button" class="btn btn-primary" id="reveal-key-btn" style="display:none;">Reveal key once</button> <button type="button" class="btn btn-secondary" id="copy-key-btn" style="display:none;">Copy key</button> <button type="button" class="btn btn-secondary" id="rotate-key-btn">Rotate key</button> </div> <p class="form-msg" id="key-action-msg" role="status" aria-live="polite" style="margin-top:12px;"></p> </article> </div> <!-- Install Steps (drawn strictly from /workspace/playbook/auto-update-design.md and DECISIONS.md) --> <article class="card" style="padding:24px;margin-top:24px;"> <p class="eyebrow">Setup</p> <h2 style="margin-bottom:12px;">Install CaneOS in Grok Bot</h2> <ol style="margin:0 0 16px;padding-left:20px;line-height:1.7;color:#334155;"> <li>Save your subscriber key in your Grok Bot Vault as an environment secret. Never paste your key directly into a skill file.</li> <li>Install the CaneOS stub skills once. Your local safety guardrails stay locked on your side so remote updates can never widen spending, sending, or login permissions.</li> <li>Whenever a skill runs, it automatically loads the latest signed CaneOS instructions using your subscriber key and keeps a cached last-good copy on your device.</li> <li>Talk to your Chief of Staff in plain words. Monthly content updates arrive automatically.</li> </ol> <p class="fine-print" style="margin:0;">
+</p> <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:12px 14px;margin-bottom:16px;"> <code id="acct-key-display" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.9rem;color:#0f172a;word-break:break-all;">cos_••••••••</code> </div> <div style="display:flex;flex-wrap:wrap;gap:10px;"> <button type="button" class="btn btn-primary" id="reveal-key-btn" style="display:none;">Reveal key once</button> <button type="button" class="btn btn-secondary" id="copy-key-btn" style="display:none;">Copy key</button> <button type="button" class="btn btn-secondary" id="rotate-key-btn">Rotate key</button> </div> <p class="form-msg" id="key-action-msg" role="status" aria-live="polite" style="margin-top:12px;"></p> </article> </div> <!-- Plan changes (launch-spec 1.4: upgrades charged in full now; downgrades at period end; no proration) --> <article class="card" id="plan-change-card" style="padding:24px;margin-top:24px;display:none;"> <p class="eyebrow">Change plan</p> <h2 style="margin-bottom:8px;">Upgrade or change your plan</h2> <p style="font-size:0.9375rem;color:#334155;margin-bottom:16px;">
+Upgrades are charged at the full price of the new plan right away, and your billing period restarts today. Downgrades start at the end of the period you paid for. There are no refunds or partial credits for unused time.
+</p> <div id="scheduled-change" class="notice" style="display:none;margin-bottom:16px;" role="status" aria-live="polite"> <span id="scheduled-change-text"></span> <button type="button" class="btn btn-secondary" id="cancel-scheduled-btn" style="margin-left:12px;">Cancel this change</button> </div> <div id="upgrade-options" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;"></div> <div id="addon-options" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;"></div> <details id="downgrade-details" style="margin-top:16px;display:none;"> <summary style="cursor:pointer;font-weight:600;color:#0f172a;">Downgrade or switch to monthly billing</summary> <p class="fine-print" style="margin:8px 0;">Downgrades take effect at the end of the period you paid for. Nothing is charged now. You can also cancel in Manage billing.</p> <div id="downgrade-options" style="display:flex;flex-wrap:wrap;gap:12px;"></div> </details> <div id="plan-preview" style="display:none;margin-top:20px;border:1px solid #cbd5e1;border-radius:4px;padding:16px;background:#f8fafc;" role="region" aria-live="polite"> <h3 id="plan-preview-title" style="margin:0 0 8px;font-size:1.0625rem;"></h3> <dl style="display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 12px;font-size:0.9375rem;"> <dt style="color:#475569;font-weight:600;">Charge today</dt> <dd id="plan-preview-charge" style="margin:0;color:#0f172a;font-weight:600;font-variant-numeric:tabular-nums;"></dd> <dt id="plan-preview-date-label" style="color:#475569;font-weight:600;">New renewal date</dt> <dd id="plan-preview-date" style="margin:0;color:#0f172a;font-variant-numeric:tabular-nums;"></dd> </dl> <p id="plan-preview-summary" style="font-size:0.9375rem;color:#334155;margin:0 0 12px;"></p> <div style="display:flex;flex-wrap:wrap;gap:12px;"> <button type="button" class="btn btn-primary" id="plan-confirm-btn">Confirm</button> <button type="button" class="btn btn-secondary" id="plan-cancel-btn">Not now</button> </div> </div> <p class="form-msg" id="plan-change-msg" role="status" aria-live="polite" style="margin-top:12px;"></p> </article> <!-- Install Steps (drawn strictly from /workspace/playbook/auto-update-design.md and DECISIONS.md) --> <article class="card" style="padding:24px;margin-top:24px;"> <p class="eyebrow">Setup</p> <h2 style="margin-bottom:12px;">Install CaneOS in Grok Bot</h2> <ol style="margin:0 0 16px;padding-left:20px;line-height:1.7;color:#334155;"> <li>Save your subscriber key in your Grok Bot Vault as an environment secret. Never paste your key directly into a skill file.</li> <li>Install the CaneOS stub skills once. Your local safety guardrails stay locked on your side so remote updates can never widen spending, sending, or login permissions.</li> <li>Whenever a skill runs, it automatically loads the latest signed CaneOS instructions using your subscriber key and keeps a cached last-good copy on your device.</li> <li>Talk to your Chief of Staff in plain words. Monthly content updates arrive automatically.</li> </ol> <p class="fine-print" style="margin:0;">
 Need help? Read <a href="/help/">Help &amp; FAQ</a> or email <a href="mailto:support@cane.capital">support@cane.capital</a>.
 </p> </article> </div> </div> </section>  </main> <footer class="site-footer"> <div class="container"> <div class="footer-grid"> <div> <div class="footer-title">CaneOS — by Cane Capital LLC</div> <p class="footer-desc">
 The operating system for your AI team. Preloaded with company-building rules from Alan S. Knitowski, serial founder, investor, former Nasdaq CEO and father of 7, six bots, safety rules, and monthly updates.
 </p> <p class="footer-desc" style="margin:0;">
 Support: <a href="mailto:support@cane.capital">support@cane.capital</a> </p> </div> <div> <div class="footer-title">Product</div> <ul class="footer-links"> <li><a href="/">Home</a></li> <li><a href="/pricing/">Pricing &amp; Waitlist</a></li> <li><a href="/about/">About</a></li> <li><a href="/help/">Help &amp; FAQ</a></li> <li><a href="/contact/">Contact and Support</a></li> <li><a href="/account/">My Account</a></li> <li><a href="/#newsletter">Free Newsletter</a></li> </ul> </div> <div> <div class="footer-title">Legal &amp; Policies</div> <ul class="footer-links"> <li><a href="/terms/">Terms of Service</a></li> <li><a href="/privacy/">Privacy Policy</a></li> <li><a href="/refund/">Refund Policy</a></li> <li><a href="https://cane.capital/" rel="noopener">Cane Capital LLC</a></li> </ul> </div> </div> <div class="footer-bottom"> <div class="footer-bottom-row"> <span>&copy; 2026 Cane Capital LLC. All rights reserved.</span> <span><a href="/terms/">Terms</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/refund/">Refund Policy</a></span> </div> <p style="margin:0;color:#94a3b8;">
-CaneOS is operated by Cane Capital LLC, a Nevada limited liability company. CaneOS is initially available for adults 18+ in the United States, Canada, the United Kingdom, Australia and New Zealand. It will roll out globally from there. CaneOS is currently in early access (waitlist open) and is not yet available for purchase. CaneOS runs in Grok Bot; any Grok Bot fees are separate. Content and tools are for organization and preparation only and are not medical, legal, tax, or investment advice.
+CaneOS is operated by Cane Capital LLC, a Nevada limited liability company. CaneOS is initially available for adults 18+ in the United States, Canada, Australia and New Zealand, with the United Kingdom coming soon. It will roll out globally from there. CaneOS is currently in early access (waitlist open) and is not yet available for purchase. CaneOS runs in Grok Bot; any Grok Bot fees are separate. Content and tools are for organization and preparation only and are not medical, legal, tax, or investment advice.
 </p> </div> </div> </footer> </body></html> <script>(function(){const API_BASE = "https://timely-manatee-135d41.netlify.app/api";
 
   (function () {
@@ -73,6 +75,7 @@ CaneOS is operated by Cane Capital LLC, a Nevada limited liability company. Cane
         copyBtn.style.display = 'none';
         signedOutEl.style.display = 'none';
         signedInEl.style.display = 'block';
+        await loadPlanOptions();
       } catch (_err) {
         signedOutEl.style.display = 'block';
         signedInEl.style.display = 'none';
@@ -190,6 +193,174 @@ CaneOS is operated by Cane Capital LLC, a Nevada limited liability company. Cane
         keyMsg.textContent = 'Could not rotate key right now.';
       } finally {
         rotateBtn.disabled = false;
+      }
+    });
+
+    const planCard = document.getElementById('plan-change-card');
+    const upgradeBox = document.getElementById('upgrade-options');
+    const addonBox = document.getElementById('addon-options');
+    const downgradeDetails = document.getElementById('downgrade-details');
+    const downgradeBox = document.getElementById('downgrade-options');
+    const previewBox = document.getElementById('plan-preview');
+    const planMsg = document.getElementById('plan-change-msg');
+    const confirmBtn = document.getElementById('plan-confirm-btn');
+    const scheduledBox = document.getElementById('scheduled-change');
+    let pendingRequest = null;
+
+    function money(cents) {
+      return '$' + (Number(cents || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function intervalLabel(i) { return i === 'yearly' ? 'annual' : 'monthly'; }
+    function titleCase(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : ''; }
+
+    function optionButton(label, request, secondary) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn ' + (secondary ? 'btn-secondary' : 'btn-primary');
+      b.textContent = label;
+      b.addEventListener('click', function () { showPreview(request); });
+      return b;
+    }
+
+    async function loadPlanOptions() {
+      planCard.style.display = 'none';
+      previewBox.style.display = 'none';
+      pendingRequest = null;
+      try {
+        const res = await fetch(API_BASE + '/plan-change', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!['active', 'trialing'].includes(data.status) || data.cancel_at_period_end) return;
+        upgradeBox.innerHTML = '';
+        addonBox.innerHTML = '';
+        downgradeBox.innerHTML = '';
+        (data.upgrades || []).forEach(function (u) {
+          upgradeBox.appendChild(optionButton('Upgrade to ' + u.plan_name.replace('CaneOS ', '') + ' (' + intervalLabel(u.interval) + ', ' + u.price_display + ')', { tier: u.tier, interval: u.interval }, false));
+        });
+        (data.addons || []).forEach(function (a) {
+          addonBox.appendChild(optionButton('Add ' + a.name.replace('CaneOS ', '') + ' (' + a.unit_price_display + (a.interval === 'yearly' ? '/year' : '/month') + ')', { addon: a.addon, quantity: 1 }, true));
+        });
+        const cur = data.current || {};
+        const ranks = { individual: 1, family: 2, entrepreneur: 3, executive: 4 };
+        ['individual', 'family', 'entrepreneur', 'executive'].forEach(function (t) {
+          ['monthly', 'yearly'].forEach(function (i) {
+            const lower = ranks[t] < ranks[cur.tier];
+            const shorter = cur.interval === 'yearly' && i === 'monthly' && ranks[t] >= ranks[cur.tier];
+            if (lower || shorter) {
+              downgradeBox.appendChild(optionButton(titleCase(t) + ' (' + intervalLabel(i) + ')', { tier: t, interval: i }, true));
+            }
+          });
+        });
+        downgradeDetails.style.display = downgradeBox.children.length ? 'block' : 'none';
+        if (data.scheduled_change) {
+          const sc = data.scheduled_change;
+          document.getElementById('scheduled-change-text').textContent = 'A change to ' + (sc.plan_name || 'a different plan') + (sc.interval ? ' (' + intervalLabel(sc.interval) + ')' : '') + ' is scheduled for ' + formatDate(sc.effective_at) + '.';
+          scheduledBox.style.display = 'block';
+        } else {
+          scheduledBox.style.display = 'none';
+        }
+        const any = upgradeBox.children.length || addonBox.children.length || downgradeBox.children.length || data.scheduled_change;
+        planCard.style.display = any ? 'block' : 'none';
+      } catch (_err) {
+        planCard.style.display = 'none';
+      }
+    }
+
+    async function showPreview(request) {
+      planMsg.textContent = '';
+      const q = new URLSearchParams();
+      Object.keys(request).forEach(function (k) { q.set(k, String(request[k])); });
+      try {
+        const res = await fetch(API_BASE + '/plan-change?' + q.toString(), { credentials: 'include' });
+        const data = await res.json();
+        if (!res.ok) {
+          planMsg.textContent = data.error || 'Could not preview this change.';
+          return;
+        }
+        pendingRequest = request;
+        const target = data.target ? data.target.plan_name + ' (' + intervalLabel(data.target.interval) + ')' : '';
+        document.getElementById('plan-preview-title').textContent = data.kind === 'addon' || data.change === 'add_addon'
+          ? 'Add ' + String(data.addon || '').replace('_', ' ')
+          : (data.kind === 'upgrade' ? 'Upgrade to ' : 'Change to ') + target;
+        document.getElementById('plan-preview-charge').textContent = money(data.charge_now_cents) + (data.tax_cents ? ' (includes ' + money(data.tax_cents) + ' tax)' : '');
+        const dateLabel = document.getElementById('plan-preview-date-label');
+        const dateVal = document.getElementById('plan-preview-date');
+        if (data.kind === 'upgrade') {
+          dateLabel.textContent = 'New renewal date';
+          dateVal.textContent = formatDate(data.new_renewal_date);
+        } else if (data.kind === 'downgrade') {
+          dateLabel.textContent = 'Takes effect';
+          dateVal.textContent = formatDate(data.effective_at);
+        } else if (data.kind === 'trial_change') {
+          dateLabel.textContent = 'Trial ends (first charge)';
+          dateVal.textContent = formatDate(data.trial_end || data.next_renewal_date);
+        } else {
+          dateLabel.textContent = 'Renews with your plan on';
+          dateVal.textContent = formatDate(data.next_renewal_date);
+        }
+        document.getElementById('plan-preview-summary').textContent = data.summary || '';
+        confirmBtn.textContent = data.kind === 'upgrade' ? 'Confirm and pay ' + money(data.charge_now_cents) : 'Confirm change';
+        previewBox.style.display = 'block';
+      } catch (_err) {
+        planMsg.textContent = 'Could not reach the plan change service.';
+      }
+    }
+
+    confirmBtn.addEventListener('click', async function () {
+      if (!pendingRequest) return;
+      confirmBtn.disabled = true;
+      planMsg.textContent = 'Applying your change...';
+      try {
+        const res = await fetch(API_BASE + '/plan-change', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(pendingRequest),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.applied) {
+          planMsg.textContent = res.status === 402
+            ? 'Your payment did not go through, so your plan is unchanged. Update your card in Manage billing and try again.'
+            : (data.error || 'Could not apply this change.');
+          return;
+        }
+        previewBox.style.display = 'none';
+        pendingRequest = null;
+        if (data.kind === 'upgrade') {
+          planMsg.textContent = 'Upgrade complete. Charged ' + money(data.invoice ? data.invoice.amount_paid : 0) + '. Your new renewal date is ' + formatDate(data.new_renewal_date) + '.';
+        } else if (data.kind === 'downgrade') {
+          planMsg.textContent = 'Your change is scheduled for ' + formatDate(data.effective_at) + '. Nothing was charged today.';
+        } else if (data.kind === 'addon') {
+          planMsg.textContent = 'Add-on added. Charged ' + money(data.invoice ? data.invoice.amount_paid : 0) + '.';
+        } else {
+          planMsg.textContent = 'Your plan was updated. Nothing was charged today.';
+        }
+        await loadAccount();
+      } catch (_err) {
+        planMsg.textContent = 'Could not reach the plan change service.';
+      } finally {
+        confirmBtn.disabled = false;
+      }
+    });
+
+    document.getElementById('plan-cancel-btn').addEventListener('click', function () {
+      previewBox.style.display = 'none';
+      pendingRequest = null;
+    });
+
+    document.getElementById('cancel-scheduled-btn').addEventListener('click', async function () {
+      try {
+        const res = await fetch(API_BASE + '/plan-change', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'cancel_scheduled' }),
+        });
+        const data = await res.json();
+        planMsg.textContent = res.ok ? 'The scheduled change was canceled. Your current plan continues.' : (data.error || 'Could not cancel the scheduled change.');
+        await loadPlanOptions();
+      } catch (_err) {
+        planMsg.textContent = 'Could not reach the plan change service.';
       }
     });
 
