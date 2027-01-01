@@ -30,13 +30,16 @@ const home = B;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:image" content={new URL(B.replace(/^\//, '') + 'og-image.png', Astro.site).toString()} />
+    <meta property="og:image" content={new URL(B.replace(/^\//, '') + 'caneos-og-image.png', Astro.site).toString()} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="CaneOS — The operating system for your AI team." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={new URL(B.replace(/^\//, '') + 'og-image.png', Astro.site).toString()} />
+    <meta name="twitter:image" content={new URL(B.replace(/^\//, '') + 'caneos-og-image.png', Astro.site).toString()} />
+    <meta name="twitter:image:alt" content="CaneOS — The operating system for your AI team." />
     {schemas.map((s) => (
       <script type="application/ld+json" set:html={JSON.stringify(s)} />
     ))}
@@ -71,10 +74,10 @@ const home = B;
           <div>
             <div class="footer-title">CaneOS — by Cane Capital LLC</div>
             <p class="footer-desc">
-              The operating system for your AI team. Preloaded with company-building rules from Alan S. Knitowski, former Nasdaq CEO, serial founder, investor and father of 7, six bots, safety rules, and monthly updates.
+              The operating system for your AI team. Preloaded with company-building rules from Alan S. Knitowski, serial founder, investor, former Nasdaq CEO and father of 7, six bots, safety rules, and monthly updates.
             </p>
             <p class="footer-desc" style="margin:0;">
-              Support: <a href="mailto:support@os.cane.capital">support@os.cane.capital</a>
+              Support: <a href="mailto:support@cane.capital">support@cane.capital</a>
             </p>
           </div>
           <div>
