@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { isMonitoringRecord, countStoredSubscribers, summarizeCaneOSRevenue } from '../netlify/lib/monitoring.mjs';
+import { isMonitoringRecord, isInternalRecord, countStoredSubscribers, summarizeCaneOSRevenue } from '../netlify/lib/monitoring.mjs';
 
 process.env.CANEOS_STORE_MODE = 'memory';
 process.env.EMAIL_PROVIDER = 'test';
@@ -81,8 +81,8 @@ test('go-live cleanup keeps monitoring records and removes test records', async 
     ],
   };
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-  const fn = new AsyncFunction('listAll', 'decodeBlobKey', 'isLiveCustomer', 'isMonitoringRecord', code + '\nreturn planCleanup();');
-  const plan = await fn(async n => data[n], decode, async id => id === 'cus_live', isMonitoringRecord);
+  const fn = new AsyncFunction('listAll', 'decodeBlobKey', 'isLiveCustomer', 'isInternalRecord', code + '\nreturn planCleanup();');
+  const plan = await fn(async n => data[n], decode, async id => id === 'cus_live', isInternalRecord);
   assert.deepEqual(plan.remove.map(r => r.store + ':' + decode(r.key)).sort(), [
     'keys:old', 'pending_reveal:email:old@example.com', 'subscribers:cust:cus_sandbox', 'subscribers:email:old@example.com',
   ]);

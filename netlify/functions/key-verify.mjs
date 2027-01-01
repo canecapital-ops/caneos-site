@@ -6,6 +6,20 @@ const HASH_RE = /^[0-9a-f]{64}$/;
 
 export function evaluateKey(rec, now = Date.now()) {
   if (!rec) return { valid: false, status: 'unknown' };
+  // Complimentary family access: full Executive library, never expires, no Stripe billing.
+  // Only an explicit revocation (status 'revoked', set only if Alan removes the person) ends it.
+  if (rec.comp === true) {
+    const revoked = rec.status === 'revoked';
+    return {
+      valid: !revoked,
+      plan: rec.tier || 'executive',
+      access: 'full',
+      status: revoked ? 'revoked' : 'active',
+      paid_through: null,
+      addons: Array.isArray(rec.addons) ? rec.addons : [],
+      comp: true,
+    };
+  }
   const end = rec.paid_through ? Date.parse(rec.paid_through) : NaN;
   const within = Number.isFinite(end) && end > now;
   const status = rec.status || 'unknown';

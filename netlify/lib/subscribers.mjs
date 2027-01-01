@@ -1,5 +1,6 @@
 import { getJSON, setJSON, deleteKey } from './store.mjs';
 import { isMonitoringRecord } from './monitoring.mjs';
+import { isCompRecord } from './comp.mjs';
 import { generateSubscriberKey, hashKey, keyPrefix } from './keys.mjs';
 import { extractTierAndAddonsFromItems, isBillingCountryAllowed } from './plans.mjs';
 import { withAttribution } from './attribution.mjs';
@@ -36,7 +37,12 @@ export async function saveSubscriber(record) {
   if (prior?.status === 'revoked' && prior.key_sha256 && prior.key_sha256 === record.key_sha256) {
     record = { ...record, status: 'revoked', stripe_status: 'revoked' };
   }
-  const monitoring = isMonitoringRecord(record) || isMonitoringRecord(prior);
+  // Complimentary family records are never changed by Stripe webhooks, plan changes or other billing writes.
+  // saveSubscriber never modifies an existing comp record (billing writes spread the existing record,
+  // so they carry comp: true too). Comp records are written only by scripts/issue-comp-keys.mjs.
+  if (isCompRecord(prior)) return prior;
+  const comp = isCompRecord(record) || isCompRecord(prior);
+  const monitoring = (isMonitoringRecord(record) || isMonitoringRecord(prior)) && !comp;
   const clean = {
     ...record,
     ...(monitoring ? { monitoring: true, internal: true } : {}),
@@ -53,6 +59,7 @@ export async function saveSubscriber(record) {
       addons: clean.addons || [],
       customer_ref: clean.customer_id || null,
       ...(monitoring ? { monitoring: true, internal: true } : {}),
+      ...(comp ? { comp: true, internal: true, comp_name: clean.comp_name || null, access: 'full', paid_through: null } : {}),
       updated_at: clean.updated_at,
     });
   }
@@ -83,6 +90,8 @@ export async function rotateSubscriberKey(email, opts = {}) {
   const sub = await getSubscriberByEmail(email);
   if (!sub) return { ok: false, reason: 'not_found' };
   if (sub.status === 'revoked') return { ok: false, reason: 'revoked' };
+  // Comp keys are handed out by Sebastian; the self-serve account page must not rotate them.
+  if (isCompRecord(sub)) return { ok: false, reason: 'comp' };
 
   const oldSha = sub.key_sha256;
   const mode = opts.mode || (getStripeMode() === 'live' ? 'live' : 'test');
@@ -136,7 +145,7 @@ async function ensureKeyAndNotify(sub, { mode, sendEmailNow = true } = {}) {
 
 
   let emailRes = null;
-  if (newlyIssued && sendEmailNow && plainKey && !isMonitoringRecord(saved)) {
+  if (newlyIssued && sendEmailNow && plainKey && !isMonitoringRecord(saved) && !isCompRecord(saved)) {
     emailRes = await sendSetupEmail({
       to: saved.email,
       tier: saved.tier,

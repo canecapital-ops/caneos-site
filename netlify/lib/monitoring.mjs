@@ -1,4 +1,10 @@
 // Internal monitoring records are never customers, revenue, or cleanup targets.
+// Complimentary family (comp) records are internal too: never customers, revenue, or cleanup targets.
+import { isCompRecord } from './comp.mjs';
+
+export function isInternalRecord(record, storageKey = '') {
+  return isMonitoringRecord(record, storageKey) || isCompRecord(record, storageKey);
+}
 const decode = (key = '') => {
   const k = String(key);
   return k.startsWith('encoded:') ? Buffer.from(k.slice(8), 'hex').toString('utf8') : k;
@@ -31,14 +37,14 @@ export function countStoredSubscribers({ subscribers = [], keys = [] } = {}) {
   const k = entries(keys);
   const subscriberRecords = s.filter(r => !r.key.startsWith('cust:') && r.value && (r.key.startsWith('email:') || r.value.email));
   const monitoring = [
-    ...subscriberRecords.filter(r => isMonitoringRecord(r.value, r.key)),
-    ...k.filter(r => isMonitoringRecord(r.value, r.key)),
-    ...s.filter(r => r.key.startsWith('cust:') && isMonitoringRecord(r.value, r.key)),
+    ...subscriberRecords.filter(r => isInternalRecord(r.value, r.key)),
+    ...k.filter(r => isInternalRecord(r.value, r.key)),
+    ...s.filter(r => r.key.startsWith('cust:') && isInternalRecord(r.value, r.key)),
   ].map(r => r.value || {});
   const refs = new Set(monitoring.flatMap(v => [v.customer_id, v.customer_ref]).filter(Boolean));
   const emails = new Set(monitoring.map(v => v.email).filter(Boolean));
   const hashes = new Set(monitoring.map(v => v.key_sha256).filter(Boolean));
-  const excluded = (r) => isMonitoringRecord(r.value, r.key)
+  const excluded = (r) => isInternalRecord(r.value, r.key)
     || [r.value?.customer_id, r.value?.customer_ref].some(x => x && refs.has(x))
     || (r.value?.email && emails.has(r.value.email))
     || (r.value?.key_sha256 && hashes.has(r.value.key_sha256));

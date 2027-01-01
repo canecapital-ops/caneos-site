@@ -276,6 +276,44 @@ await check('support email on site pages and footers', async () => {
   return { address: 'support@cane.capital', pages: routes };
 });
 
+await check('complimentary family keys excluded from counts', async () => {
+  const file = process.env.CANEOS_COMP_KEYS_FILE || '/home/box/shared/secrets/caneos-comp-keys.txt';
+  if (!fs.existsSync(file)) return 'no comp key file yet';
+  const { getStore } = await import('@netlify/blobs');
+  const { isInternalRecord } = await import('../netlify/lib/monitoring.mjs');
+  const { isCompRecord } = await import('../netlify/lib/comp.mjs');
+  let token = process.env.NETLIFY_AUTH_TOKEN;
+  if (!token) {
+    const cfg = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.config/netlify/config.json'), 'utf8'));
+    token = cfg.users?.[cfg.userId]?.auth?.token;
+  }
+  ensure(token, 'Netlify authorization is missing');
+  const store = getStore({ name: 'caneos-keys', siteID: '9ce445b2-2a6c-4a4c-bb4c-06618d03d119', token, consistency: 'strong' });
+  const secret = fs.readFileSync(process.env.CANEOS_KEY_VERIFY_SECRET_FILE || '/home/box/shared/secrets/caneos-key-verify-secret', 'utf8').trim();
+  const out = {};
+  for (const line of fs.readFileSync(file, 'utf8').trim().split('\n')) {
+    const i = line.indexOf('=');
+    if (i <= 0) continue;
+    const name = line.slice(0, i).trim();
+    const key = line.slice(i + 1).trim();
+    ensure(isValidKeyFormat(key) && key.startsWith('cos_live_'), 'missing or invalid comp key for ' + name);
+    const rec = await store.get(hashKey(key), { type: 'json' });
+    ensure(rec?.comp === true && isCompRecord(rec) && isInternalRecord(rec) && rec.monitoring !== true, name + ' comp key is not marked comp/internal');
+    const r = await post('/key/verify', { key_sha256: hashKey(key) }, { Authorization: 'Bearer ' + secret });
+    ensure(r.status === 200, name + ' comp verification HTTP ' + r.status);
+    if (rec.status === 'revoked') {
+      out[name] = { verify_http: r.status, valid: r.body?.valid, status: r.body?.status, note: 'revoked by Alan' };
+      continue;
+    }
+    ensure(r.body?.valid === true && r.body?.access === 'full' && r.body?.status === 'active', name + ' comp key does not have valid full access');
+    const m = await request('https://caneos-updates.apps.grok.bot/v1/manifest', { headers: { Authorization: 'Bearer ' + key } });
+    ensure(m.status === 200, name + ' comp key update manifest HTTP ' + m.status);
+    const manifest = await m.json();
+    out[name] = { verify_http: r.status, valid: true, access: r.body.access, plan: r.body.plan, update_http: m.status, release: manifest.release };
+  }
+  return out;
+});
+
 const ok = results.every(r => r.ok);
 console.log(JSON.stringify({ ok, mode: 'live', timestamp: new Date().toISOString(), results }, null, 2));
 process.exit(ok ? 0 : 1);
