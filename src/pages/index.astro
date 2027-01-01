@@ -32,20 +32,24 @@ const orgSchema = {
   <section class="hero hero-conversion" id="top">
     <div class="container">
       <div class="hero-lead">
-        <img
-          class="hero-alan-photo"
-          src={B + 'alan-knitowski-profile.webp'}
-          width="72"
-          height="72"
-          alt="Alan S. Knitowski"
-          loading="eager"
-          decoding="async"
-        />
         <div class="hero-lead-text">
           <p class="eyebrow">CaneOS &middot; The operating system for your AI team</p>
           <h1>A whole AI team, preloaded with rules from Alan S. Knitowski, serial founder, investor, former Nasdaq CEO and father of 7.</h1>
         </div>
       </div>
+      <div class="hero-illustration">
+        <img
+          src={B + 'caneos-spokesman.webp'}
+          alt="Illustrated CaneOS spokesman introducing the six-bot AI team"
+          width="960"
+          height="540"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+      <p class="hero-sub hero-sub-main">
+        Get a Chief of Staff bot and five specialist bots. Every bot has safety rules. Entrepreneur and Executive add a Funding Sources Directory. CaneOS gets better every month.
+      </p>
       <div class="hero-actions hero-actions-top">
         <a href="#plans" class="btn btn-primary">{PURCHASE_LIVE ? 'Start Your Free Trial' : 'Join the waitlist / start free trial soon'}</a>
       </div>
@@ -69,9 +73,6 @@ const orgSchema = {
         <noscript><p><a href={B + 'caneos-explainer-v2-16x9.mp4'}>Watch the CaneOS Explainer Video</a></p></noscript>
       </div>
       <div class="hero-support">
-        <p class="hero-sub">
-          Get a Chief of Staff bot and five specialist bots. Every bot has safety rules. Entrepreneur and Executive add a Funding Sources Directory. CaneOS gets better every month.
-        </p>
         <div class="hero-actions">
           <a href="#newsletter" class="btn btn-secondary">Get the Free Newsletter</a>
         </div>
@@ -413,50 +414,55 @@ const orgSchema = {
 </style>
 
 <style>
-  .hero-conversion { padding: 32px 0; }
-  .hero-lead { display: flex; align-items: flex-start; gap: 16px; }
-  .hero-lead-text { min-width: 0; }
-  .hero-lead-text .eyebrow { margin-bottom: 8px; }
-  .hero-lead-text h1 { margin-bottom: 0; }
-  .hero-alan-photo {
-    flex: 0 0 auto;
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
-    object-fit: cover;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+  .hero-conversion { padding: 40px 0; }
+  .hero-conversion .container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
   }
-  .hero-actions-top { margin-top: 16px; }
-  .hero-video { margin-top: 16px; }
-  .hero-video-title { font-size: 1.125rem; margin: 0 0 8px; }
-  .video-slot-hero { margin: 0; max-width: 560px; }
+  .hero-lead { width: 100%; max-width: 960px; }
+  .hero-lead-text { min-width: 0; }
+  .hero-lead-text .eyebrow { margin-bottom: 12px; }
+  .hero-lead-text h1 { margin: 0 auto; text-wrap: balance; }
+  .hero-illustration {
+    width: 100%;
+    max-width: 640px;
+    margin: 24px auto 0;
+    background: var(--surface-canvas);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .hero-illustration img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .hero-sub-main { margin: 24px auto 0; max-width: 60ch; }
+  .hero-actions-top { margin-top: 16px; justify-content: center; }
+  .hero-video { width: 100%; max-width: 864px; margin-top: 40px; }
+  .hero-video-title { font-size: 1.25rem; margin: 0 0 12px; }
+  .video-slot-hero { margin: 0 auto; max-width: none; }
   .video-slot-hero video { aspect-ratio: 16 / 9; }
   .hero-support { margin-top: 24px; max-width: 68ch; }
+  .hero-support .hero-actions { margin-top: 0; justify-content: center; }
+  .hero-support :global(.trust-lines) { justify-content: center; }
   .hero-support .hero-caption { margin: 8px 0 0; }
   .plan-grid-home .card { display: flex; flex-direction: column; }
   .plan-grid-home .plan-cta-wrap { margin-top: auto; padding-top: 16px; }
   #plans { scroll-margin-top: 84px; }
   @media (max-width: 760px) { #plans { scroll-margin-top: 212px; } }
-  @media (min-width: 1025px) {
-    .hero-conversion .container {
-      display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      column-gap: 40px;
-      align-items: start;
-    }
-    .hero-lead { grid-column: 1; grid-row: 1; }
-    .hero-actions-top { grid-column: 1; grid-row: 2; }
-    .hero-support { grid-column: 1; grid-row: 3; }
-    .hero-video { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
-    .video-slot-hero { max-width: none; }
-  }
   @media (max-width: 760px) {
     .hero-conversion { padding: 20px 0 32px; }
-    .hero-alan-photo { width: 56px; height: 56px; }
-    .hero-lead { gap: 12px; }
     .hero-conversion h1 { font-size: 1.625rem; line-height: 1.2; }
-    .video-slot-hero { max-width: 100%; }
+    .hero-lead-text .eyebrow { margin-bottom: 8px; }
+    .hero-illustration { margin-top: 16px; max-width: 100%; }
+    .hero-sub-main { margin-top: 16px; }
+    .hero-actions-top { margin-top: 16px; width: 100%; }
+    .hero-actions-top .btn { width: 100%; }
+    .hero-video { margin-top: 16px; }
+    .hero-video-title { font-size: 1.125rem; margin: 0 0 8px; }
     .video-slot-hero video { aspect-ratio: 16 / 9; }
   }
 </style>
