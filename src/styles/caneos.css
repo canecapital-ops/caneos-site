@@ -829,3 +829,6 @@ tr:last-child td {
   align-items: center;
   min-height: 44px;
 }
+
+/* Preserve the waitlist form for rollback while hiding it after launch. */
+#waitlist[hidden] { display: none; }

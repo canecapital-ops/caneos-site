@@ -53,7 +53,7 @@ const home = B;
         <a class="brand" href={home} aria-label="CaneOS Home">
           <span class="brand-mark" aria-hidden="true">CO</span>
           <span class="brand-name">CaneOS</span>
-          <span class="brand-tag">Waitlist</span>
+          {!PURCHASE_LIVE && <span class="brand-tag">Waitlist</span>}
         </a>
         <nav class="nav-links" aria-label="Primary">
           <a href={home}>Overview</a>
@@ -62,7 +62,7 @@ const home = B;
           <a href={B + 'help/'}>Help &amp; FAQ</a>
           <a href={B + 'contact/'}>Contact and Support</a>
           <a href={B + 'account/'}>Account</a>
-          <a href={PURCHASE_LIVE ? B + 'pricing/' : B + 'pricing/#waitlist'} class="nav-cta">{PURCHASE_LIVE ? 'Start free trial' : 'Join waitlist'}</a>
+          <a href={PURCHASE_LIVE ? B + 'pricing/' : B + 'pricing/#waitlist'} class="nav-cta">{PURCHASE_LIVE ? 'Start your free trial' : 'Join waitlist'}</a>
         </nav>
       </div>
     </header>
@@ -87,7 +87,7 @@ const home = B;
             <div class="footer-title">Product</div>
             <ul class="footer-links">
               <li><a href={home}>Home</a></li>
-              <li><a href={B + 'pricing/'}>Pricing &amp; Waitlist</a></li>
+              <li><a href={B + 'pricing/'}>{PURCHASE_LIVE ? 'Pricing' : 'Pricing & Waitlist'}</a></li>
               <li><a href={B + 'about/'}>About</a></li>
               <li><a href={B + 'help/'}>Help &amp; FAQ</a></li>
               <li><a href={B + 'contact/'}>Contact and Support</a></li>
@@ -111,7 +111,7 @@ const home = B;
             <span><a href={B + 'terms/'}>Terms</a> &middot; <a href={B + 'privacy/'}>Privacy</a> &middot; <a href={B + 'refund/'}>Refund Policy</a></span>
           </div>
           <p style="margin:0;color:#94a3b8;">
-            CaneOS is operated by Cane Capital LLC, a Nevada limited liability company. CaneOS is initially available for adults 18+ in the United States, Canada, Australia and New Zealand, with the United Kingdom coming soon. It will roll out globally from there. CaneOS is currently in early access (waitlist open) and is not yet available for purchase. CaneOS runs in Grok Bot; any Grok Bot fees are separate. Content and tools are for organization and preparation only and are not medical, legal, tax, or investment advice.
+            CaneOS is operated by Cane Capital LLC, a Nevada limited liability company. CaneOS is initially available for adults 18+ in the United States, Canada, Australia and New Zealand, with the United Kingdom coming soon. It will roll out globally from there. {!PURCHASE_LIVE && 'CaneOS is currently in early access (waitlist open) and is not yet available for purchase. '}CaneOS runs in Grok Bot; any Grok Bot fees are separate. Content and tools are for organization and preparation only and are not medical, legal, tax, or investment advice.
           </p>
         </div>
       </div>

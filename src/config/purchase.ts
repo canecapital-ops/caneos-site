@@ -1,6 +1,6 @@
 // Single flip-to-live switch for CaneOS self-serve checkout.
 // Keep PURCHASE_LIVE = false until Alan approves live payments and GO-LIVE.md steps are complete.
-export const PURCHASE_LIVE = false;
+export const PURCHASE_LIVE = true;
 
 // Serverless backend hosted on Netlify Functions (timely-manatee-135d41).
 // GitHub Pages serves static HTML for www.os.cane.capital without a reverse proxy,

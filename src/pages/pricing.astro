@@ -21,7 +21,7 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
       </p>
 
       <div class="status-banner" role="note">
-        <strong>Waitlist open &mdash; launching soon.</strong> CaneOS is not yet available for purchase. Planned launch pricing is shown below so you can pick the tier you want. Select any plan to join the waitlist and be notified first when self-serve 14-day free trials open.
+        {PURCHASE_LIVE ? <Fragment><strong>14-day free trials are open.</strong> Choose a plan to start your free trial. Cancel anytime before the trial ends and you won't be charged.</Fragment> : <Fragment><strong>Waitlist open &mdash; launching soon.</strong> CaneOS is not yet available for purchase. Planned launch pricing is shown below so you can pick the tier you want. Select any plan to join the waitlist and be notified first when self-serve 14-day free trials open.</Fragment>}
       </div>
 
       <div class="billing-toggle-wrap" role="group" aria-label="Billing period">
@@ -143,7 +143,7 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
   </section>
 
   <!-- Inline Waitlist Capture -->
-  <section class="section" id="waitlist" aria-labelledby="waitlist-heading">
+  <section class="section" id="waitlist" aria-labelledby="waitlist-heading" hidden={PURCHASE_LIVE}>
     <div class="container">
       <div class="form-panel">
         <p class="eyebrow">Early access waitlist</p>

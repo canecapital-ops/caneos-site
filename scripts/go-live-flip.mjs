@@ -189,7 +189,7 @@ async function netlifyEnv(method, key, value) {
     return e?.values?.find((v) => v.context === 'all')?.value ?? e?.values?.[0]?.value ?? null;
   }
   r = await fetch(base + '/' + encodeURIComponent(key) + '?site_id=' + SITE_ID, {
-    method: 'PUT', headers, body: JSON.stringify([{ context: 'all', value }]),
+    method: 'PATCH', headers, body: JSON.stringify({ context: 'all', value }),
   });
   if (!r.ok) {
     // Some accounts require the full variable body.
@@ -248,7 +248,7 @@ function buildAndGate() {
 }
 
 function commitFlip(on) {
-  git(['add', 'src/config/purchase.ts', 'src/layouts/BaseLayout.astro']);
+  git(['add', 'src/config/purchase.ts', 'src/layouts/BaseLayout.astro', 'src/pages/index.astro', 'src/pages/pricing.astro', 'src/styles/caneos.css', 'scripts/go-live-flip.mjs']);
   const staged = git(['diff', '--cached', '--name-only']).stdout.trim();
   if (!staged) { log('  no source change to commit'); return; }
   git(['commit', '-m', on ? 'Flip CaneOS to live self-serve checkout (PURCHASE_LIVE=true)' : 'Roll back CaneOS to waitlist (PURCHASE_LIVE=false)']);

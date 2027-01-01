@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { PURCHASE_LIVE } from '../config/purchase';
 import NewsletterStrip from '../components/NewsletterStrip.astro';
 import TrustLines from '../components/TrustLines.astro';
 import InstallPaths from '../components/InstallPaths.astro';
@@ -36,12 +37,12 @@ const orgSchema = {
           Get a Chief of Staff bot and five specialist bots. Every bot has safety rules. Entrepreneur and Executive add a Funding Sources Directory. CaneOS gets better every month.
         </p>
         <div class="hero-actions">
-          <a href={B + 'pricing/'} class="btn btn-primary">Join the waitlist / start free trial soon</a>
+          <a href={B + 'pricing/'} class="btn btn-primary">{PURCHASE_LIVE ? 'Start your free trial' : 'Join the waitlist / start free trial soon'}</a>
           <a href="#newsletter" class="btn btn-secondary">Get the free newsletter</a>
         </div>
         <TrustLines />
         <p class="hero-note">
-          <strong>Early access waitlist open.</strong> CaneOS is not yet available for purchase. Self-serve plans and 14-day free trials open at launch for adults 18+ in the United States, Canada, Australia and New Zealand, with the United Kingdom coming soon. CaneOS will roll out globally from there.
+          {PURCHASE_LIVE ? <Fragment><strong>14-day free trials are open.</strong> Self-serve plans and 14-day free trials are available for adults 18+ in the United States, Canada, Australia and New Zealand, with the United Kingdom coming soon. CaneOS will roll out globally from there.</Fragment> : <Fragment><strong>Early access waitlist open.</strong> CaneOS is not yet available for purchase. Self-serve plans and 14-day free trials open at launch for adults 18+ in the United States, Canada, Australia and New Zealand, with the United Kingdom coming soon. CaneOS will roll out globally from there.</Fragment>}
         </p>
       </div>
       <div class="hero-media">
@@ -151,7 +152,7 @@ const orgSchema = {
 
   <section class="section" id="plans">
     <div class="container">
-      <p class="eyebrow">Planned launch tiers &middot; Waitlist open</p>
+      <p class="eyebrow">{PURCHASE_LIVE ? 'CaneOS plans' : 'Planned launch tiers · Waitlist open'}</p>
       <h2>Plans for one adult, a family, a founder, or a leadership team</h2>
       <p style="max-width:68ch;">
         Higher plans include all features of lower plans. Each plan also has its own number of seats. All four plans are self-serve online with no sales calls. Save with annual billing.
@@ -184,7 +185,7 @@ const orgSchema = {
       </div>
       <div style="margin-top:24px;">
         <p style="max-width:80ch;">Prices are in US dollars. Local taxes such as VAT or GST are added at checkout where required. CaneOS is initially available for adults 18+ in the United States, Canada, Australia and New Zealand, with the United Kingdom coming soon. It will roll out globally from there.</p>
-        <a href={B + 'pricing/'} class="btn btn-primary">Compare all 4 plans &amp; join the waitlist</a>
+        <a href={B + 'pricing/'} class="btn btn-primary">{PURCHASE_LIVE ? 'Start your free trial' : 'Compare all 4 plans & join the waitlist'}</a>
       </div>
       <TrustLines />
     </div>
@@ -248,7 +249,7 @@ const orgSchema = {
       </div>
       <div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:12px;">
         <a href={B + 'help/'} class="btn btn-secondary">Read all Help &amp; FAQ</a>
-        <a href={B + 'pricing/'} class="btn btn-primary">Join the waitlist / start free trial soon</a>
+        <a href={B + 'pricing/'} class="btn btn-primary">{PURCHASE_LIVE ? 'Start your free trial' : 'Join the waitlist / start free trial soon'}</a>
       </div>
       <TrustLines />
     </div>
