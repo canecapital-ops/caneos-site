@@ -62,7 +62,7 @@ const home = B;
           <a href={B + 'help/'}>Help &amp; FAQ</a>
           <a href={B + 'contact/'}>Contact and Support</a>
           <a href={B + 'account/'}>Account</a>
-          <a href={PURCHASE_LIVE ? B + 'pricing/' : B + 'pricing/#waitlist'} class="nav-cta">{PURCHASE_LIVE ? 'Start Your Free Trial' : 'Join waitlist'}</a>
+          <a href={PURCHASE_LIVE ? (canonicalPath === '/' ? '#plans' : B + 'pricing/') : B + 'pricing/#waitlist'} class="nav-cta">{PURCHASE_LIVE ? 'Start Your Free Trial' : 'Join waitlist'}</a>
         </nav>
       </div>
     </header>
