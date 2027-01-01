@@ -33,11 +33,23 @@ async function getNetlifyBlobStore(storeName) {
   return getStore({ name: 'caneos-' + storeName, consistency: 'strong' });
 }
 
+// Netlify turns literal '+' in Blob keys into spaces. The Function runtime also decodes
+// percent escapes, so store unusual keys as hex and leave ordinary existing keys unchanged.
+export function encodeBlobKey(key) {
+  const k = String(key);
+  if (/^[A-Za-z0-9_.:@-]*$/.test(k) && !k.startsWith('encoded:')) return k;
+  return 'encoded:' + Buffer.from(k, 'utf8').toString('hex');
+}
+
+function decodeBlobKey(key) {
+  return key.startsWith('encoded:') ? Buffer.from(key.slice(8), 'hex').toString('utf8') : key;
+}
+
 export async function getJSON(storeName, key) {
   const mode = getMode();
   if (mode === 'blobs') {
     const s = await getNetlifyBlobStore(storeName);
-    const val = await s.get(key, { type: 'json' });
+    const val = await s.get(encodeBlobKey(key), { type: 'json' });
     return val ?? null;
   }
   if (mode === 'file') {
@@ -53,7 +65,7 @@ export async function setJSON(storeName, key, value) {
   const mode = getMode();
   if (mode === 'blobs') {
     const s = await getNetlifyBlobStore(storeName);
-    await s.setJSON(key, value);
+    await s.setJSON(encodeBlobKey(key), value);
     return;
   }
   if (mode === 'file') {
@@ -68,7 +80,7 @@ export async function deleteKey(storeName, key) {
   const mode = getMode();
   if (mode === 'blobs') {
     const s = await getNetlifyBlobStore(storeName);
-    await s.delete(key);
+    await s.delete(encodeBlobKey(key));
     return;
   }
   if (mode === 'file') {
@@ -83,8 +95,8 @@ export async function listKeys(storeName, prefix = '') {
   const mode = getMode();
   if (mode === 'blobs') {
     const s = await getNetlifyBlobStore(storeName);
-    const { blobs } = await s.list({ prefix });
-    return blobs.map((b) => b.key);
+    const { blobs } = await s.list();
+    return blobs.map((b) => decodeBlobKey(b.key)).filter((k) => k.startsWith(prefix));
   }
   if (mode === 'file') {
     const dir = path.join(process.env.CANEOS_STORE_DIR || '/tmp/caneos-test-store', storeName.replace(/[^a-zA-Z0-9_-]/g, '_'));

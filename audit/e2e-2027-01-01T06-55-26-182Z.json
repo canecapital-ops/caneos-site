@@ -1,0 +1,786 @@
+{
+  "timestamp": "2027-01-01T06:55:26.182Z",
+  "timestamp_ct": "Jan 1, 2027, 12:55 AM CT",
+  "mode": "sandbox",
+  "checks": [
+    {
+      "name": "Purchase",
+      "status": "PASS",
+      "evidence": "Hosted Stripe sandbox Checkout completed in a separate headless browser with test card 4242. 14-day trial started with card collected; cs_test_a0XugNzKy6Hx2yOfzOflgJbXm6zPkCbJy7SM73dECO0CrnfYZoowoISHjJ, customer cus_VupFBxlbJjytgj, subscription sub_1UszbRFVUzmO5W2Hsr3dyVUi."
+    },
+    {
+      "name": "Webhook",
+      "status": "PASS",
+      "evidence": "8 actual Stripe events were processed by the deployed backend; Stripe reports zero pending deliveries for each. Webhook endpoint returns 200 after processing."
+    },
+    {
+      "name": "Key issued and verified",
+      "status": "PASS",
+      "evidence": "Subscriber key revealed once through the account API; second reveal returned 409. POST /api/key/verify with Bearer authentication returned 200 and valid=true, trialing, core."
+    },
+    {
+      "name": "Install email",
+      "status": "PASS",
+      "evidence": "Resend accepted one setup email, id 01a2cfff-dca4-741b-8f2d-849db6eb9a49. Magic-link email id 01a2d003-4820-7c31-8d24-b3292c858abd. Resend key is send-only, so inbox delivery was not independently confirmed."
+    },
+    {
+      "name": "Account page and magic link",
+      "status": "PARTIAL",
+      "evidence": "The account page at https://www.os.cane.capital/account/ signed in through a one-time link, displayed the subscription, and set an HttpOnly Secure cookie. The emailed magic link was sent, but this run had no access to that mailbox; the browser test used a separate equivalent one-time token created in Netlify Blobs."
+    },
+    {
+      "name": "Customer Portal",
+      "status": "PASS",
+      "evidence": "Authenticated portal API created a billing.stripe.com session (opened with HTTP 200); unauthenticated request returned 401. Cancellation was completed in the portal UI."
+    },
+    {
+      "name": "Cancel and expiry",
+      "status": "PASS",
+      "evidence": "Portal cancellation set cancel_at_period_end=true; key remained valid until trial end. A separate test-clock subscription linked to the same test subscriber ended as canceled after advancing the clock. Deployed verification uses real time; a temporary canceled key record with a past end date returned valid=false and was deleted."
+    },
+    {
+      "name": "Declined card",
+      "status": "PASS",
+      "evidence": "Hosted Checkout with 4000 0000 0000 0002 showed \"Your card was declined. Try another payment method or card.\" No subscription, subscriber, key, or email resulted. API decline also returned 402 card_declined with no key issued."
+    },
+    {
+      "name": "Billing countries",
+      "status": "PASS",
+      "evidence": "US, CA, GB, AU and NZ are supported in test mode. Stripe hosted Checkout still displays all countries; the webhook cancels unsupported-country subscriptions before issuing a key. A signed simulated DE checkout event canceled its sandbox subscription and issued no key. Live GB purchases are blocked until UK VAT registration; implemented and unit-tested only, with no live Stripe calls."
+    },
+    {
+      "name": "Tax US",
+      "status": "PASS",
+      "evidence": "automatic_tax enabled; Checkout and invoice preview completed. $29.00 subscription, tax $0.00 (not_collecting, no tax registrations). Calculation taxcalc_1UszivFVUzmO5W2HScPhf1zi."
+    },
+    {
+      "name": "Tax CA",
+      "status": "PASS",
+      "evidence": "automatic_tax enabled; Checkout and invoice preview completed. $29.00 subscription, tax $0.00 (not_collecting, no tax registrations). Calculation taxcalc_1UszivFVUzmO5W2HgDRMWLCz."
+    },
+    {
+      "name": "Tax GB",
+      "status": "PASS",
+      "evidence": "automatic_tax enabled; Checkout and invoice preview completed. $29.00 subscription, tax $0.00 (not_collecting, no tax registrations). Calculation taxcalc_1UszivFVUzmO5W2HscLVur87."
+    },
+    {
+      "name": "Tax AU",
+      "status": "PASS",
+      "evidence": "automatic_tax enabled; Checkout and invoice preview completed. $29.00 subscription, tax $0.00 (not_collecting, no tax registrations). Calculation taxcalc_1UszivFVUzmO5W2Hz4ZnCj7q."
+    },
+    {
+      "name": "Tax NZ",
+      "status": "PASS",
+      "evidence": "automatic_tax enabled; Checkout and invoice preview completed. $29.00 subscription, tax $0.00 (not_collecting, no tax registrations). Calculation taxcalc_1UszivFVUzmO5W2Hj5EfnTGy."
+    },
+    {
+      "name": "Checklist",
+      "status": "PASS",
+      "evidence": "scripts/e2e-checklist.mjs: 24 PASS, 0 FAIL, 0 SKIP (audit/e2e-2027-01-01T06-48-12-332Z.json)."
+    },
+    {
+      "name": "Unit tests and build",
+      "status": "PASS",
+      "evidence": "27 unit tests passed and the Astro build passed before the final deployment and after testing."
+    },
+    {
+      "name": "Prelaunch check",
+      "status": "PASS",
+      "evidence": "Prelaunch check passed before and after."
+    },
+    {
+      "name": "Static pre-deploy gate",
+      "status": "FAIL",
+      "evidence": "Same 35 pre-existing static-site defects before and after: missing disclosure/advertise pages, www canonical URLs, tracking tags, account-page noindex, and missing route baseline. Only the Netlify backend was deployed; the static site was not changed."
+    }
+  ],
+  "fixes": [
+    "The main checkout lacked the stripe dependency because its node_modules symlink points to another project. Ran commands in the current worktree /workspace/caneos-key-verify, which has the dependencies.",
+    "Netlify rejected scoped environment variables on the free account (403). Created them with default scopes.",
+    "The portal configuration initially had no rule to defer downgrades. Added decreasing_item_amount scheduling and made the setup script apply it to new and existing configurations.",
+    "The first checklist run failed its account check because the portal used a synthetic customer. The checklist now creates and deletes a real sandbox customer; rerun passed.",
+    "Netlify Blobs stored plus-addressed email records under a key with a space, so the subscriber could not sign in. Percent encoding worked through the external API but not in deployed Functions. Encoded unusual keys as hex and migrated the test records; normal existing keys are unchanged.",
+    "Checkout only validated the optional country request field. The webhook now validates the actual billing address and cancels unsupported subscriptions without issuing a key. Live-mode GB is blocked until the code is deliberately changed after UK VAT registration.",
+    "Default headless Chrome had HTTP/2 errors loading Stripe Checkout. Retrying with HTTP/2 disabled loaded the page.",
+    "Webhook API version was pinned to 2025-02-24.acacia to match the backend; subscription handlers also accept the newer item-level current_period_end."
+  ],
+  "configuration": {
+    "sandbox_account": "acct_1UszNVFVUzmO5W2H",
+    "any_live_objects": false,
+    "netlify_stripe_key_is_test": true,
+    "protected_env_unchanged": {
+      "CANEOS_UPDATE_BASE": true,
+      "EMAIL_FROM": true,
+      "EMAIL_PROVIDER": true,
+      "EMAIL_REPLY_TO": true,
+      "CANEOS_KEY_VERIFY_SECRET": true,
+      "CANEOS_UPDATE_PUBLIC_KEY": true,
+      "RESEND_API_KEY": true
+    },
+    "products": [
+      {
+        "id": "prod_Vup97fwWu1g7cK",
+        "name": "CaneOS Extra Executive Seat",
+        "slug": "addon_extra_seat",
+        "tax_code": "txcd_10103001",
+        "livemode": false
+      },
+      {
+        "id": "prod_Vup9QO8IkbkYi9",
+        "name": "CaneOS Family Add-on",
+        "slug": "addon_family_addon",
+        "tax_code": "txcd_10103001",
+        "livemode": false
+      },
+      {
+        "id": "prod_Vup9g2mSr7ITUF",
+        "name": "CaneOS Executive",
+        "slug": "plan_executive",
+        "tax_code": "txcd_10103001",
+        "livemode": false
+      },
+      {
+        "id": "prod_Vup9bK5m4EytuK",
+        "name": "CaneOS Entrepreneur",
+        "slug": "plan_entrepreneur",
+        "tax_code": "txcd_10103001",
+        "livemode": false
+      },
+      {
+        "id": "prod_Vup97ZTve8G2qH",
+        "name": "CaneOS Family",
+        "slug": "plan_family",
+        "tax_code": "txcd_10103001",
+        "livemode": false
+      },
+      {
+        "id": "prod_Vup9NFHxvbWWiu",
+        "name": "CaneOS Individual",
+        "slug": "plan_individual",
+        "tax_code": "txcd_10103001",
+        "livemode": false
+      }
+    ],
+    "prices": [
+      {
+        "id": "price_1UszVRFVUzmO5W2HYkKh79tg",
+        "product": "prod_Vup97fwWu1g7cK",
+        "lookup_key": "caneos_executive_seat_yearly",
+        "unit_amount": 99900,
+        "currency": "usd",
+        "interval": "year",
+        "tax_behavior": "exclusive",
+        "livemode": false
+      },
+      {
+        "id": "price_1UszVRFVUzmO5W2Hccs8rwi6",
+        "product": "prod_Vup97fwWu1g7cK",
+        "lookup_key": "caneos_executive_seat_monthly",
+        "unit_amount": 9900,
+        "currency": "usd",
+        "interval": "month",
+        "tax_behavior": "exclusive",
+        "livemode": false
+      },
+      {
+        "id": "price_1UszVPFVUzmO5W2H792A88L5",
+        "product": "prod_Vup9QO8IkbkYi9",
+        "lookup_key": "caneos_family_addon_yearly",
+        "unit_amount": 29900,
+        "currency": "usd",
+        "interval": "year",
+        "tax_behavior": "exclusive",
+        "livemode": false
+      },
+      {
+        "id": "price_1UszVOFVUzmO5W2H3mpgP8OX",
+        "product": "prod_Vup9QO8IkbkYi9",
+        "lookup_key": "caneos_family_addon_monthly",
+        "unit_amount": 2900,
+        "currency": "usd",
+        "interval": "month",
+        "tax_behavior": "exclusive",
+        "livemode": false
+      },
+      {
+        "id": "price_1UszVNFVUzmO5W2HHwDRETAk",
+        "product": "prod_Vup9g2mSr7ITUF",
+        "lookup_key": "caneos_executive_yearly",
+        "unit_amount": 999900,
+        "currency": "usd",
+        "interval": "year",
+        "tax_behavior": "exclusive",
+        "livemode": false
+      },
+      {
+        "id": "price_1UszVLFVUzmO5W2HknCQ9Uhi",
+        "product": "prod_Vup9g2mSr7ITUF",
+        "lookup_key": "caneos_executive_monthly",
+        "unit_amount": 99900,
+        "currency": "usd",
+        "interval": "month",
+        "tax_behavior": "exclusive",
+        "livemode": false
+      },
+      {
+        "id": "price_1UszVJFVUzmO5W2HgumHEKGp",
+        "product": "prod_Vup9bK5m4EytuK",
+        "lookup_key": "caneos_entrepreneur_yearly",
+        "unit_amount": 99900,
+        "currency": "usd",
+        "interval": "year",
+        "tax_behavior": "exclusive",
+        "livemode": false
+      },
+      {
+        "id": "price_1UszVJFVUzmO5W2HfbeFdyWg",
+        "product": "prod_Vup9bK5m4EytuK",
+        "lookup_key": "caneos_entrepreneur_monthly",
+        "unit_amount": 9900,
+        "currency": "usd",
+        "interval": "month",
+        "tax_behavior": "exclusive",
+        "livemode": false
+      },
+      {
+        "id": "price_1UszVHFVUzmO5W2Hj4ThwKq8",
+        "product": "prod_Vup97ZTve8G2qH",
+        "lookup_key": "caneos_family_yearly",
+        "unit_amount": 49900,
+        "currency": "usd",
+        "interval": "year",
+        "tax_behavior": "exclusive",
+        "livemode": false
+      },
+      {
+        "id": "price_1UszVHFVUzmO5W2HEmGxp7Ys",
+        "product": "prod_Vup97ZTve8G2qH",
+        "lookup_key": "caneos_family_monthly",
+        "unit_amount": 4900,
+        "currency": "usd",
+        "interval": "month",
+        "tax_behavior": "exclusive",
+        "livemode": false
+      },
+      {
+        "id": "price_1UszVFFVUzmO5W2HtGaFFATD",
+        "product": "prod_Vup9NFHxvbWWiu",
+        "lookup_key": "caneos_individual_yearly",
+        "unit_amount": 29900,
+        "currency": "usd",
+        "interval": "year",
+        "tax_behavior": "exclusive",
+        "livemode": false
+      },
+      {
+        "id": "price_1UszVEFVUzmO5W2H4lDwe9Ce",
+        "product": "prod_Vup9NFHxvbWWiu",
+        "lookup_key": "caneos_individual_monthly",
+        "unit_amount": 2900,
+        "currency": "usd",
+        "interval": "month",
+        "tax_behavior": "exclusive",
+        "livemode": false
+      }
+    ],
+    "portal": {
+      "id": "bpc_1UszVSFVUzmO5W2HU4H9n6vd",
+      "livemode": false,
+      "cancel": {
+        "cancellation_reason": {
+          "enabled": true,
+          "feedback_options": [],
+          "options": [
+            "too_expensive",
+            "missing_features",
+            "switched_service",
+            "unused",
+            "other"
+          ]
+        },
+        "enabled": true,
+        "mode": "at_period_end",
+        "proration_behavior": "none"
+      },
+      "update": {
+        "enabled": true,
+        "proration_behavior": "always_invoice",
+        "schedule_at_period_end": {
+          "conditions": [
+            {
+              "type": "decreasing_item_amount"
+            }
+          ]
+        }
+      }
+    },
+    "webhook": {
+      "id": "we_1UszW2FVUzmO5W2HJX5WxR42",
+      "url": "https://timely-manatee-135d41.netlify.app/api/webhook",
+      "status": "enabled",
+      "api_version": "2025-02-24.acacia",
+      "enabled_events": [
+        "checkout.session.completed",
+        "customer.subscription.created",
+        "customer.subscription.updated",
+        "customer.subscription.deleted",
+        "invoice.paid",
+        "invoice.payment_failed",
+        "charge.refunded",
+        "radar.early_fraud_warning.created",
+        "charge.dispute.created"
+      ],
+      "livemode": false
+    },
+    "tax_settings": {
+      "object": "tax.settings",
+      "defaults": {
+        "provider": "stripe",
+        "tax_behavior": "exclusive",
+        "tax_code": null
+      },
+      "head_office": {
+        "address": {
+          "city": "Austin",
+          "country": "US",
+          "line1": null,
+          "line2": null,
+          "postal_code": "78703",
+          "state": "TX"
+        }
+      },
+      "livemode": false,
+      "status": "active",
+      "status_details": {
+        "active": {}
+      }
+    },
+    "tax_registrations": 0,
+    "deploy": {
+      "id": "6b374c7f7b6bcea82a78d2c2",
+      "state": "ready",
+      "title": "Use runtime-safe CaneOS storage keys for plus-addressed email",
+      "url": "https://6b374c7f7b6bcea82a78d2c2--timely-manatee-135d41.netlify.app"
+    },
+    "health": {
+      "ok": true,
+      "service": "caneos-api",
+      "stripe_mode": "test",
+      "stripe_configured": true,
+      "blobs_ok": true,
+      "store_mode": "blobs",
+      "update_server_configured": true,
+      "key_verify_configured": true,
+      "email_provider": "resend",
+      "timestamp": "2027-01-01T06:54:56.296Z"
+    },
+    "webhook_events": [
+      {
+        "id": "evt_1UszbUFVUzmO5W2HDSBJL0TZ",
+        "type": "invoice.paid",
+        "pending_webhooks": 0,
+        "processed": true,
+        "livemode": false
+      },
+      {
+        "id": "evt_1UszbUFVUzmO5W2H6T5ALhsq",
+        "type": "customer.subscription.created",
+        "pending_webhooks": 0,
+        "processed": true,
+        "livemode": false
+      },
+      {
+        "id": "evt_1UszbTFVUzmO5W2HKHMAi6FL",
+        "type": "checkout.session.completed",
+        "pending_webhooks": 0,
+        "processed": true,
+        "livemode": false
+      },
+      {
+        "id": "evt_1UszhsFVUzmO5W2HRnF8qlad",
+        "type": "customer.subscription.updated",
+        "pending_webhooks": 0,
+        "processed": true,
+        "livemode": false
+      },
+      {
+        "id": "evt_1UsziMFVUzmO5W2H6ZGaitNe",
+        "type": "invoice.paid",
+        "pending_webhooks": 0,
+        "processed": true,
+        "livemode": false
+      },
+      {
+        "id": "evt_1UsziMFVUzmO5W2HH8BMj6I4",
+        "type": "customer.subscription.created",
+        "pending_webhooks": 0,
+        "processed": true,
+        "livemode": false
+      },
+      {
+        "id": "evt_1UsziOFVUzmO5W2HNhL5CWqg",
+        "type": "customer.subscription.updated",
+        "pending_webhooks": 0,
+        "processed": true,
+        "livemode": false
+      },
+      {
+        "id": "evt_1UsziXFVUzmO5W2HdRozOW5r",
+        "type": "customer.subscription.deleted",
+        "pending_webhooks": 0,
+        "processed": true,
+        "livemode": false
+      }
+    ],
+    "cleanup": {
+      "expired_open_checkout_sessions": 3,
+      "removed_unused_test_tokens": 1,
+      "logout_http": 200
+    }
+  },
+  "purchase": {
+    "id": "cs_test_a0XugNzKy6Hx2yOfzOflgJbXm6zPkCbJy7SM73dECO0CrnfYZoowoISHjJ",
+    "status": "complete",
+    "livemode": false,
+    "customer": "cus_VupFBxlbJjytgj",
+    "subscription": "sub_1UszbRFVUzmO5W2Hsr3dyVUi",
+    "payment_status": "paid",
+    "automatic_tax": {
+      "address_collection_precision": null,
+      "enabled": true,
+      "liability": {
+        "type": "self"
+      },
+      "provider": "stripe",
+      "status": "complete"
+    },
+    "total_details": {
+      "amount_discount": 0,
+      "amount_shipping": 0,
+      "amount_tax": 0
+    },
+    "amount_total": 0,
+    "consent": {
+      "promotions": null,
+      "terms_of_service": "accepted"
+    },
+    "billing_country": "US",
+    "trial_end": "2027-01-15T06:46:17.000Z"
+  },
+  "decline": {
+    "card": "4000 0000 0000 0002",
+    "checkout_session": "cs_test_a0XugNzKy6Hx2yOfzOflgJbXm6zPkCbJy7SM73dECO0CrnfYZoowoISHjJ",
+    "customer": "cus_VupFBxlbJjytgj",
+    "message": "Your card was declined. Try another payment method or card.",
+    "checkout_status": "open",
+    "subscriptions": 0,
+    "counts": {
+      "subscribers": 1,
+      "keys": 2,
+      "email-deliveries": 1,
+      "pending_reveal": 0
+    }
+  },
+  "decline_api": {
+    "customer": "cus_VupOSgdTEsHbr6",
+    "subscription_test": "pm_card_chargeCustomerFail",
+    "http": 402,
+    "code": "card_declined",
+    "decline_code": "generic_decline",
+    "message": "Your card was declined.",
+    "pm_card_chargeDeclined": {
+      "http": 402,
+      "code": "card_declined",
+      "decline_code": "generic_decline",
+      "message": "Your card was declined."
+    },
+    "subscriber_exists": false,
+    "keys_issued": 0
+  },
+  "account": {
+    "browser": {
+      "page_http": 200,
+      "signed_in_content": true,
+      "token_removed_from_url": true,
+      "httpOnly": true,
+      "secure": true
+    },
+    "api": {
+      "account": {
+        "http": 200,
+        "body": {
+          "signed_in": true,
+          "has_subscription": true,
+          "email": "alanknit+caneos-e2e@cane.capital",
+          "tier": "individual",
+          "plan_name": "CaneOS Individual",
+          "seats": "1 adult",
+          "addons": [],
+          "status": "active",
+          "access": "core",
+          "trial_end": "2027-01-15T06:46:17.000Z",
+          "paid_through": "2027-01-15T06:46:17.000Z",
+          "cancel_at_period_end": false,
+          "pending_downgrade_tier": null,
+          "key_prefix": "cos_test_••••••••••••••••",
+          "key_hash_short": "baccbbc9e6a3…",
+          "has_unrevealed_key": true,
+          "can_manage_billing": true
+        }
+      },
+      "reveal_http": 200,
+      "second_reveal_http": 409,
+      "key_sha256": "baccbbc9e6a31533c2d0070b5d6a2564d9ff1bc89e8927a65938f9068ed9f342",
+      "key_verify": {
+        "http": 200,
+        "body": {
+          "valid": true,
+          "plan": "individual",
+          "access": "core",
+          "status": "trialing",
+          "paid_through": "2027-01-15T06:46:17.000Z",
+          "addons": []
+        }
+      },
+      "portal": {
+        "http": 200,
+        "created": true,
+        "host": "billing.stripe.com",
+        "test_url": false,
+        "open_http": 200
+      },
+      "unauthenticated_portal": 401
+    }
+  },
+  "emails": [
+    {
+      "provider": "resend",
+      "provider_id": "01a2cfff-dca4-741b-8f2d-849db6eb9a49",
+      "kind": "setup_install",
+      "sent_at": "2027-01-01T06:46:21.634Z"
+    },
+    {
+      "provider": "resend",
+      "provider_id": "01a2d003-4820-7c31-8d24-b3292c858abd",
+      "kind": "magic_link",
+      "sent_at": "2027-01-01T06:50:05.762Z"
+    }
+  ],
+  "cancellation": {
+    "method": "Stripe Customer Portal UI",
+    "stripe_status": "trialing",
+    "cancel_at_period_end": true,
+    "cancel_at": 1799995577,
+    "current_period_end": 1799995577,
+    "key": {
+      "key_sha256": "baccbbc9e6a31533c2d0070b5d6a2564d9ff1bc89e8927a65938f9068ed9f342",
+      "tier": "individual",
+      "access": "core",
+      "status": "trialing",
+      "paid_through": "2027-01-15T06:46:17.000Z",
+      "addons": [],
+      "customer_ref": "cus_VupFBxlbJjytgj",
+      "updated_at": "2027-01-01T06:52:58.486Z"
+    },
+    "verify_before_period_end": {
+      "http": 200,
+      "body": {
+        "valid": true,
+        "plan": "individual",
+        "access": "core",
+        "status": "trialing",
+        "paid_through": "2027-01-15T06:46:17.000Z",
+        "addons": []
+      }
+    },
+    "local_evaluation_after_period_end": {
+      "valid": false,
+      "plan": "individual",
+      "access": "core",
+      "status": "lapsed",
+      "paid_through": "2027-01-15T06:46:17.000Z",
+      "addons": [],
+      "last_paid_through": "2027-01-15T06:46:17.000Z"
+    }
+  },
+  "test_clock": {
+    "method": "Separate Stripe test-clock subscription linked to the existing sandbox subscriber, reusing its key and avoiding another email.",
+    "clock": "clock_1UsziJFVUzmO5W2HaPOntiFm",
+    "customer": "cus_VupNho0uuh4lYz",
+    "subscription": "sub_1UsziKFVUzmO5W2H9JcwA64v",
+    "initial_status": "trialing",
+    "cancel_at_period_end": true,
+    "period_end": "2027-01-15T06:53:23.000Z",
+    "before": {
+      "http": 200,
+      "body": {
+        "valid": true,
+        "plan": "individual",
+        "access": "core",
+        "status": "trialing",
+        "paid_through": "2027-01-15T06:53:23.000Z",
+        "addons": []
+      }
+    },
+    "final_stripe_status": "canceled",
+    "final_key": {
+      "key_sha256": "baccbbc9e6a31533c2d0070b5d6a2564d9ff1bc89e8927a65938f9068ed9f342",
+      "tier": "individual",
+      "access": "core",
+      "status": "canceled",
+      "paid_through": "2027-01-15T06:53:23.000Z",
+      "addons": [],
+      "customer_ref": "cus_VupNho0uuh4lYz",
+      "updated_at": "2027-01-01T06:53:37.865Z"
+    },
+    "after": {
+      "http": 200,
+      "body": {
+        "valid": true,
+        "plan": "individual",
+        "access": "core",
+        "status": "canceled",
+        "paid_through": "2027-01-15T06:53:23.000Z",
+        "addons": []
+      }
+    },
+    "local_after_simulated_period": {
+      "valid": false,
+      "plan": "individual",
+      "access": "core",
+      "status": "canceled",
+      "paid_through": "2027-01-15T06:53:23.000Z",
+      "addons": [],
+      "last_paid_through": "2027-01-15T06:53:23.000Z"
+    }
+  },
+  "expiry_probe": {
+    "http": 200,
+    "body": {
+      "valid": false,
+      "plan": "individual",
+      "access": "core",
+      "status": "canceled",
+      "paid_through": "2027-01-01T06:52:59.586Z",
+      "addons": [],
+      "last_paid_through": "2027-01-01T06:52:59.586Z"
+    }
+  },
+  "tax": {
+    "GB": {
+      "checkout_session": "cs_test_a0RCM12WuZNgQy9nN8gPipJC1wbSebLVzJKXxvaxVh9Z5kNHBrxcz0Eg9l",
+      "livemode": false,
+      "automatic_tax": true,
+      "checkout_tax_status": "complete",
+      "checkout_tax": 0,
+      "calculation": "taxcalc_1UszivFVUzmO5W2HscLVur87",
+      "calculation_total": 2900,
+      "tax_exclusive": 0,
+      "tax_reasons": [
+        "not_collecting"
+      ],
+      "invoice_preview": {
+        "automatic_tax": true,
+        "status": "complete",
+        "subtotal": 2900,
+        "tax": 0,
+        "total": 2900
+      }
+    },
+    "US": {
+      "checkout_session": "cs_test_a0ujNdnk02bzr0XHAp73ZRFDLyRS3EHBLWpWqAHCYCZMolz9PFy5diBpKE",
+      "livemode": false,
+      "automatic_tax": true,
+      "checkout_tax_status": "complete",
+      "checkout_tax": 0,
+      "calculation": "taxcalc_1UszivFVUzmO5W2HScPhf1zi",
+      "calculation_total": 2900,
+      "tax_exclusive": 0,
+      "tax_reasons": [
+        "not_collecting"
+      ],
+      "invoice_preview": {
+        "automatic_tax": true,
+        "status": "complete",
+        "subtotal": 2900,
+        "tax": 0,
+        "total": 2900
+      }
+    },
+    "AU": {
+      "checkout_session": "cs_test_a01enHyOxfnfG2HfkIwtOnUinoFdUCkV1g9NLxzZtJ2CykZvikpru8waDi",
+      "livemode": false,
+      "automatic_tax": true,
+      "checkout_tax_status": "complete",
+      "checkout_tax": 0,
+      "calculation": "taxcalc_1UszivFVUzmO5W2Hz4ZnCj7q",
+      "calculation_total": 2900,
+      "tax_exclusive": 0,
+      "tax_reasons": [
+        "not_collecting"
+      ],
+      "invoice_preview": {
+        "automatic_tax": true,
+        "status": "complete",
+        "subtotal": 2900,
+        "tax": 0,
+        "total": 2900
+      }
+    },
+    "CA": {
+      "checkout_session": "cs_test_a0YpBg8iyuH8ybxuhXjewWwXlWfjQEzI6BHYojUBNgx5X1umGZkY2hqWc8",
+      "livemode": false,
+      "automatic_tax": true,
+      "checkout_tax_status": "complete",
+      "checkout_tax": 0,
+      "calculation": "taxcalc_1UszivFVUzmO5W2HgDRMWLCz",
+      "calculation_total": 2900,
+      "tax_exclusive": 0,
+      "tax_reasons": [
+        "not_collecting"
+      ],
+      "invoice_preview": {
+        "automatic_tax": true,
+        "status": "complete",
+        "subtotal": 2900,
+        "tax": 0,
+        "total": 2900
+      }
+    },
+    "NZ": {
+      "checkout_session": "cs_test_a0Ms4Ky5xrCD3o6iSx0M9qbWnhTkEENBqs6NK3Gl5yTjUaSGr5vMml9SyJ",
+      "livemode": false,
+      "automatic_tax": true,
+      "checkout_tax_status": "complete",
+      "checkout_tax": 0,
+      "calculation": "taxcalc_1UszivFVUzmO5W2Hj5EfnTGy",
+      "calculation_total": 2900,
+      "tax_exclusive": 0,
+      "tax_reasons": [
+        "not_collecting"
+      ],
+      "invoice_preview": {
+        "automatic_tax": true,
+        "status": "complete",
+        "subtotal": 2900,
+        "tax": 0,
+        "total": 2900
+      }
+    }
+  },
+  "unsupported_country": {
+    "method": "Signed synthetic checkout event sent to deployed webhook, referring to a real sandbox subscription",
+    "country": "DE",
+    "customer": "cus_VupNGxl4TSWkoJ",
+    "subscription": "sub_1Uszj3FVUzmO5W2HLF65smv4",
+    "webhook_http": 200,
+    "reason": "unsupported_billing_country",
+    "subscription_status": "canceled",
+    "subscriber_exists": false
+  },
+  "unchanged": {
+    "PURCHASE_LIVE": false,
+    "site_buttons": true,
+    "static_site_deployed": false
+  }
+}

@@ -1,5 +1,5 @@
 import { createStripeClient, getStripeMode, jsonResponse, handleOptions } from '../lib/stripe-client.mjs';
-import { ALLOWED_COUNTRIES, PLANS, ADDONS, TRIAL_PERIOD_DAYS, lookupKeyForPlan, lookupKeyForAddon } from '../lib/plans.mjs';
+import { ALLOWED_COUNTRIES, isBillingCountryAllowed, PLANS, ADDONS, TRIAL_PERIOD_DAYS, lookupKeyForPlan, lookupKeyForAddon } from '../lib/plans.mjs';
 
 export default async function handler(req) {
   if (req.method === 'OPTIONS') return handleOptions(req);
@@ -33,6 +33,13 @@ export default async function handler(req) {
     return jsonResponse(req, 400, {
       error: 'CaneOS is currently available in the US, Canada, the UK, Australia, and New Zealand.',
       allowed_countries: ALLOWED_COUNTRIES,
+    });
+  }
+
+  if (country && !isBillingCountryAllowed(country, stripeMode === 'live')) {
+    return jsonResponse(req, 400, {
+      error: 'CaneOS is not yet available for billing addresses in the UK.',
+      allowed_countries: ALLOWED_COUNTRIES.filter((c) => isBillingCountryAllowed(c, stripeMode === 'live')),
     });
   }
 

@@ -1,0 +1,297 @@
+{
+  "timestamp": "2027-01-01T06:48:12.332Z",
+  "mode": "sandbox",
+  "summary": {
+    "pass": 24,
+    "fail": 0,
+    "skip": 0
+  },
+  "checks": [
+    {
+      "id": "api_health",
+      "name": "GET /api/health",
+      "status": "PASS",
+      "evidence": {
+        "ok": true,
+        "service": "caneos-api",
+        "stripe_mode": "test",
+        "stripe_configured": true,
+        "blobs_ok": true,
+        "store_mode": "memory",
+        "update_server_configured": false,
+        "key_verify_configured": true,
+        "email_provider": "test",
+        "timestamp": "2027-01-01T06:48:09.098Z"
+      }
+    },
+    {
+      "id": "successful_purchase",
+      "name": "Successful purchase (Checkout Session with 14-day trial + Stripe Tax + auto-renew consent)",
+      "status": "PASS",
+      "evidence": {
+        "status": 200,
+        "session_id": "cs_test_a0ol00pRJGTFINSclJmkRv1aXVsLdBpkWPr6yPI0dGqVjzrbmIudXofuB5",
+        "url": "[private Stripe session URL omitted]",
+        "mode": "test"
+      }
+    },
+    {
+      "id": "trial_start",
+      "name": "Trial start (access=core, status=active, key issued, setup email)",
+      "status": "PASS",
+      "evidence": {
+        "customer_id": "cus_e2e_001",
+        "subscription_id": "sub_e2e_001",
+        "access": "core",
+        "status": "active",
+        "paid_through": "2027-01-15T06:48:09.000Z",
+        "key_prefix": "cos_test_••••••••••••••••",
+        "setup_email_id": "email_1798786090092_c3fcdf7fde9d"
+      }
+    },
+    {
+      "id": "key_verify_checkout",
+      "name": "Checkout and trial store a key that verifies (core)",
+      "status": "PASS",
+      "evidence": {
+        "valid": true,
+        "plan": "individual",
+        "access": "core",
+        "status": "trialing",
+        "paid_through": "2027-01-15T06:48:09.000Z",
+        "addons": []
+      }
+    },
+    {
+      "id": "upgrade_immediate_proration",
+      "name": "Upgrade with immediate proration & first paid invoice (access=full, tier=entrepreneur)",
+      "status": "PASS",
+      "evidence": {
+        "tier": "entrepreneur",
+        "access": "full",
+        "paid_through": "2027-02-14T06:48:09.000Z"
+      }
+    },
+    {
+      "id": "downgrade_period_end",
+      "name": "Downgrade scheduled at period end (keeps current tier until period end)",
+      "status": "PASS",
+      "evidence": {
+        "current_tier": "entrepreneur",
+        "pending_downgrade_tier": "individual",
+        "paid_through": "2027-02-14T06:48:09.000Z"
+      }
+    },
+    {
+      "id": "declined_card",
+      "name": "Declined card (4000 0000 0000 0002 -> invoice.payment_failed -> status=past_due)",
+      "status": "PASS",
+      "evidence": {
+        "status": "past_due",
+        "paid_through": "2027-02-14T06:48:09.000Z"
+      }
+    },
+    {
+      "id": "cancel_subscription",
+      "name": "Cancel subscription (status=canceled, access until period end)",
+      "status": "PASS",
+      "evidence": {
+        "status": "canceled",
+        "paid_through": "2027-02-14T06:48:09.000Z"
+      }
+    },
+    {
+      "id": "magic_link_email",
+      "name": "Magic-link email sent, token extracted, single-use verified, HttpOnly cookie issued",
+      "status": "PASS",
+      "evidence": {
+        "email_id": "email_1798786090101_fe876301410e",
+        "cookie_httponly": true
+      }
+    },
+    {
+      "id": "account_page_flow",
+      "name": "Account page API (plan, one-time reveal, 409 on 2nd reveal, rotate key + DELETE old hash, Customer Portal)",
+      "status": "PASS",
+      "evidence": {
+        "plan": "CaneOS Entrepreneur",
+        "first_reveal_ok": true,
+        "second_reveal_status": 409,
+        "rotate_ok": true,
+        "old_key_status": "unknown",
+        "new_key_status": "canceled",
+        "portal_url": "[private Stripe session URL omitted]"
+      }
+    },
+    {
+      "id": "verify_trialing_core",
+      "name": "Verify trialing key (valid, core)",
+      "status": "PASS",
+      "evidence": {
+        "http": 200,
+        "valid": true,
+        "plan": "individual",
+        "access": "core",
+        "status": "trialing",
+        "paid_through": "2027-01-15T06:48:10.000Z",
+        "addons": [],
+        "cache_control": "private, max-age=300"
+      }
+    },
+    {
+      "id": "verify_active_full",
+      "name": "Verify active paid key (valid, full)",
+      "status": "PASS",
+      "evidence": {
+        "http": 200,
+        "valid": true,
+        "plan": "entrepreneur",
+        "access": "full",
+        "status": "active",
+        "paid_through": "2027-01-15T06:48:10.000Z",
+        "addons": [],
+        "cache_control": "private, max-age=300"
+      }
+    },
+    {
+      "id": "verify_past_due",
+      "name": "Verify past_due key (invalid)",
+      "status": "PASS",
+      "evidence": {
+        "http": 200,
+        "valid": false,
+        "plan": "individual",
+        "access": "core",
+        "status": "past_due",
+        "paid_through": "2027-01-15T06:48:10.000Z",
+        "addons": [],
+        "last_paid_through": "2027-01-15T06:48:10.000Z",
+        "cache_control": "private, max-age=300"
+      }
+    },
+    {
+      "id": "verify_canceled",
+      "name": "Verify canceled key after period end (invalid)",
+      "status": "PASS",
+      "evidence": {
+        "http": 200,
+        "valid": false,
+        "plan": "entrepreneur",
+        "access": "full",
+        "status": "canceled",
+        "paid_through": "2026-12-31T06:48:10.000Z",
+        "addons": [],
+        "last_paid_through": "2026-12-31T06:48:10.000Z",
+        "cache_control": "private, max-age=300"
+      }
+    },
+    {
+      "id": "verify_revoked",
+      "name": "Verify revoked key (invalid)",
+      "status": "PASS",
+      "evidence": {
+        "http": 200,
+        "valid": false,
+        "plan": "entrepreneur",
+        "access": "full",
+        "status": "revoked",
+        "paid_through": "2027-01-15T06:48:10.000Z",
+        "addons": [],
+        "last_paid_through": "2027-01-15T06:48:10.000Z",
+        "cache_control": "private, max-age=300"
+      }
+    },
+    {
+      "id": "verify_unknown",
+      "name": "Verify unknown hash (invalid, unknown)",
+      "status": "PASS",
+      "evidence": {
+        "http": 200,
+        "valid": false,
+        "status": "unknown",
+        "cache_control": "private, max-age=300"
+      }
+    },
+    {
+      "id": "verify_bad_auth",
+      "name": "Verify rejects missing and wrong authorization (401)",
+      "status": "PASS",
+      "evidence": {
+        "http": 401,
+        "wrong_auth_http": 401,
+        "cache_control": "no-store"
+      }
+    },
+    {
+      "id": "verify_bad_input",
+      "name": "Verify rejects malformed hash (400)",
+      "status": "PASS",
+      "evidence": {
+        "http": 400,
+        "error": "key_sha256 must be 64 lowercase hex characters",
+        "cache_control": "no-store"
+      }
+    },
+    {
+      "id": "tax_us",
+      "name": "Stripe Tax calculation (US)",
+      "status": "PASS",
+      "evidence": {
+        "calculation_id": "taxcalc_1UszdGFVUzmO5W2HAkAOutoM",
+        "amount_total": 2900,
+        "tax_amount_exclusive": 0
+      }
+    },
+    {
+      "id": "tax_ca",
+      "name": "Stripe Tax calculation (CA)",
+      "status": "PASS",
+      "evidence": {
+        "calculation_id": "taxcalc_1UszdGFVUzmO5W2HCYJ0OuzA",
+        "amount_total": 2900,
+        "tax_amount_exclusive": 0
+      }
+    },
+    {
+      "id": "tax_gb",
+      "name": "Stripe Tax calculation (GB)",
+      "status": "PASS",
+      "evidence": {
+        "calculation_id": "taxcalc_1UszdHFVUzmO5W2H1a7hNwLq",
+        "amount_total": 2900,
+        "tax_amount_exclusive": 0
+      }
+    },
+    {
+      "id": "tax_au",
+      "name": "Stripe Tax calculation (AU)",
+      "status": "PASS",
+      "evidence": {
+        "calculation_id": "taxcalc_1UszdHFVUzmO5W2HmioF4Mzn",
+        "amount_total": 2900,
+        "tax_amount_exclusive": 0
+      }
+    },
+    {
+      "id": "tax_nz",
+      "name": "Stripe Tax calculation (NZ)",
+      "status": "PASS",
+      "evidence": {
+        "calculation_id": "taxcalc_1UszdHFVUzmO5W2H9A1lJF3T",
+        "amount_total": 2900,
+        "tax_amount_exclusive": 0
+      }
+    },
+    {
+      "id": "forms_receiver",
+      "name": "Waitlist and newsletter Netlify forms endpoint",
+      "status": "PASS",
+      "evidence": {
+        "url": "https://timely-manatee-135d41.netlify.app/",
+        "status": 200,
+        "has_waitlist_form": true,
+        "has_newsletter_form": true
+      }
+    }
+  ]
+}

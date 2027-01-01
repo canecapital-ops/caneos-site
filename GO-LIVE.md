@@ -31,12 +31,12 @@ Use this checklist when Alan approves flipping CaneOS from waitlist to live self
 5. Run `node scripts/e2e-checklist.mjs` against the sandbox and confirm all checks pass (including US/CA/GB/AU/NZ Stripe Tax calculations).
 
 ## Step 2 — Switch to Live Stripe (Requires Alan's Explicit Approval)
-1. Confirm UK VAT registration status if selling to GB (or keep GB restricted until approved).
+1. Confirm UK VAT registration status if selling to GB (or keep GB restricted until approved). isBillingCountryAllowed() in netlify/lib/plans.mjs blocks live GB purchases; change it only after UK VAT registration is complete and approved.
 2. Create live products, prices, and portal configuration:
    ```bash
    STRIPE_SECRET_KEY=sk_live_... CONFIRM_LIVE_STRIPE=YES node scripts/stripe-setup.mjs --allow-live
    ```
-3. Register the **live** Stripe webhook endpoint `https://timely-manatee-135d41.netlify.app/api/webhook` with the same 9 events above.
+3. Using Stripe API version 2025-02-24.acacia, register the **live** Stripe webhook endpoint `https://timely-manatee-135d41.netlify.app/api/webhook` with the same 9 events above.
 4. Update Netlify env vars on `timely-manatee-135d41` to live values:
    - `STRIPE_SECRET_KEY=sk_live_...`
    - `STRIPE_WEBHOOK_SECRET=whsec_...` (live endpoint secret)

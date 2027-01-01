@@ -1,6 +1,15 @@
 // Master Pricing v2 — source of truth: /workspace/playbook/DECISIONS.md
 export const ALLOWED_COUNTRIES = ['US', 'CA', 'GB', 'AU', 'NZ'];
 
+// GB remains blocked for live payments until UK VAT registration is complete.
+// Test mode still allows GB so tax and checkout can be tested.
+export function isBillingCountryAllowed(country, live = false) {
+  const c = String(country || '').toUpperCase();
+  if (!ALLOWED_COUNTRIES.includes(c)) return false;
+  if (live && c === 'GB') return false;
+  return true;
+}
+
 export const PLANS = {
   individual: {
     tier: 'individual',

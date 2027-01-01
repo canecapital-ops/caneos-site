@@ -17,7 +17,7 @@ import { clearMemoryStores } from '../netlify/lib/store.mjs';
 import { callVerify, runVerifyScenarios } from '../tests/verify-scenarios.mjs';
 import { hashKey } from '../netlify/lib/keys.mjs';
 import { listTestEmails } from '../netlify/lib/email.mjs';
-import { getSubscriberByEmail } from '../netlify/lib/subscribers.mjs';
+import { getSubscriberByEmail, saveSubscriber } from '../netlify/lib/subscribers.mjs';
 import { PLANS, ADDONS } from '../netlify/lib/plans.mjs';
 
 import healthHandler from '../netlify/functions/health.mjs';
@@ -140,6 +140,7 @@ async function run() {
     results.push({ id, name, status, evidence });
   };
 
+  let portalCustomer = null;
   const testEmail = 'buyer-e2e@example.com';
   const testCustomerId = 'cus_e2e_001';
   const testSubId = 'sub_e2e_001';
@@ -178,7 +179,7 @@ async function run() {
           mode: 'subscription',
           customer: testCustomerId,
           subscription: testSubId,
-          customer_details: { email: testEmail },
+          customer_details: { email: testEmail, address: { country: 'US' } },
           metadata: { caneos_tier: 'individual', caneos_addons: '[]' },
         },
       },
@@ -384,6 +385,15 @@ async function run() {
     }));
     const rotJson = await rotRes.json();
 
+    // The lifecycle fixtures use a synthetic customer; the real sandbox portal needs a real test customer.
+    if (isRealSandbox) {
+      portalCustomer = await stripe.customers.create({
+        email: testEmail,
+        metadata: { caneos_e2e: 'checklist' },
+      });
+      const current = await getSubscriberByEmail(testEmail);
+      await saveSubscriber({ ...current, customer_id: portalCustomer.id });
+    }
     const portalRes = await portalHandler(new Request('http://localhost/api/portal', {
       method: 'POST',
       headers: { Cookie: sessionCookie },
@@ -476,6 +486,7 @@ async function run() {
       record('forms_receiver', 'Waitlist and newsletter Netlify forms endpoint', 'FAIL', { error: err?.message || String(err) });
     }
   } finally {
+    if (portalCustomer) await stripe.customers.del(portalCustomer.id).catch(() => {});
     if (mockStripe) mockStripe.server.close();
   }
 

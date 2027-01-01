@@ -1,8 +1,8 @@
 import { getJSON, setJSON, deleteKey } from './store.mjs';
 import { generateSubscriberKey, hashKey, keyPrefix } from './keys.mjs';
-import { extractTierAndAddonsFromItems } from './plans.mjs';
+import { extractTierAndAddonsFromItems, isBillingCountryAllowed } from './plans.mjs';
 import { sendSetupEmail } from './email.mjs';
-import { getStripeMode } from './stripe-client.mjs';
+import { createStripeClient, getStripeMode } from './stripe-client.mjs';
 
 function normEmail(email) {
   return String(email || '').trim().toLowerCase();
@@ -157,9 +157,39 @@ export async function handleStripeEvent(event, opts = {}) {
   }
 
   const obj = event.data?.object || {};
+  const idOf = (v) => (typeof v === 'string' ? v : v?.id);
+  const relatedSub = event.type.startsWith('customer.subscription.')
+    ? obj.id
+    : idOf(obj.subscription) || idOf(obj.parent?.subscription_details?.subscription);
+  if (event.type !== 'checkout.session.completed' && relatedSub && await getJSON('events', 'rejected:' + relatedSub)) {
+    await setJSON('events', event.id, { type: event.type, processed_at: new Date().toISOString() });
+    return { handled: true, type: event.type, event_id: event.id, reason: 'unsupported_billing_country' };
+  }
   let result = { handled: false, type: event.type, event_id: event.id };
 
   if (event.type === 'checkout.session.completed' && obj.mode === 'subscription') {
+    const billingCountry = String(obj.customer_details?.address?.country || '').toUpperCase();
+    // Hosted Checkout cannot restrict the billing-country dropdown, so enforce it before issuing a key.
+    if ((billingCountry || opts.requireBillingCountry) && !isBillingCountryAllowed(billingCountry, Boolean(event.livemode))) {
+      const rejectedId = idOf(obj.subscription);
+      if (rejectedId) {
+        await setJSON('events', 'rejected:' + rejectedId, {
+          type: 'rejected_billing_country', country: billingCountry || null, processed_at: new Date().toISOString(),
+        });
+        const stripe = opts.stripe || createStripeClient();
+        try {
+          await stripe.subscriptions.cancel(rejectedId, { invoice_now: false, prorate: false });
+        } catch (err) {
+          const current = await stripe.subscriptions.retrieve(rejectedId);
+          if (!['canceled', 'incomplete_expired'].includes(current.status)) throw err;
+        }
+      }
+      await setJSON('events', event.id, { type: event.type, processed_at: new Date().toISOString() });
+      return {
+        handled: true, type: event.type, event_id: event.id,
+        reason: 'unsupported_billing_country', country: billingCountry || null,
+      };
+    }
     const email = normEmail(obj.customer_details?.email || obj.customer_email);
     const customerId = typeof obj.customer === 'string' ? obj.customer : obj.customer?.id;
     const subId = typeof obj.subscription === 'string' ? obj.subscription : obj.subscription?.id;
@@ -193,7 +223,7 @@ export async function handleStripeEvent(event, opts = {}) {
     const parsed = extractTierAndAddonsFromItems(items);
     const isTrial = obj.status === 'trialing';
     const trialEnd = unixToIso(obj.trial_end) || existing.trial_end;
-    const periodEnd = unixToIso(obj.current_period_end) || trialEnd || existing.paid_through;
+    const periodEnd = unixToIso(obj.current_period_end || obj.items?.data?.[0]?.current_period_end) || trialEnd || existing.paid_through;
 
     let mappedStatus = 'active';
     if (obj.status === 'past_due' || obj.status === 'unpaid') mappedStatus = 'past_due';
@@ -257,7 +287,7 @@ export async function handleStripeEvent(event, opts = {}) {
     const customerId = typeof obj.customer === 'string' ? obj.customer : obj.customer?.id;
     const existing = await getSubscriberByCustomer(customerId);
     if (existing) {
-      const periodEnd = unixToIso(obj.current_period_end) || existing.paid_through;
+      const periodEnd = unixToIso(obj.current_period_end || obj.items?.data?.[0]?.current_period_end) || existing.paid_through;
       const sub = await saveSubscriber({
         ...existing,
         status: 'canceled',

@@ -171,6 +171,16 @@ async function main() {
       metadata: { caneos_portal: 'v1' },
     });
   }
+  // Apply to both new and existing configurations. This setting uses a newer Stripe API version.
+  const portalClient = new Stripe(key, { ...opts, apiVersion: Stripe.API_VERSION });
+  await portalClient.billingPortal.configurations.update(portal.id, {
+    features: {
+      subscription_update: {
+        proration_behavior: 'always_invoice',
+        schedule_at_period_end: { conditions: [{ type: 'decreasing_item_amount' }] },
+      },
+    },
+  });
   summary.portal_configuration_id = portal.id;
 
   console.log(JSON.stringify(summary, null, 2));
