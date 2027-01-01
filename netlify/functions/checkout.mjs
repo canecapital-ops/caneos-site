@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto';
+import { attributionFromBody } from '../lib/attribution.mjs';
 import { createStripeClient, getStripeMode, jsonResponse, handleOptions } from '../lib/stripe-client.mjs';
 import { ALLOWED_COUNTRIES, isBillingCountryAllowed, PLANS, ADDONS, TRIAL_PERIOD_DAYS, lookupKeyForPlan, lookupKeyForAddon } from '../lib/plans.mjs';
 
@@ -78,9 +80,14 @@ export default async function handler(req) {
       lineItems.push({ price: p.id, quantity: spec.quantity });
     }
 
+    const attribution = attributionFromBody(body);
+    const attributionId = Object.keys(attribution).length ? 'attr_' + randomBytes(8).toString('hex') : undefined;
+    if (attributionId) attribution.attribution_id = attributionId;
+
     const siteBase = (process.env.SITE_URL || 'https://www.os.cane.capital').replace(/\/+$/, '');
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
+      ...(attributionId ? { client_reference_id: attributionId } : {}),
       line_items: lineItems,
       customer_email: email,
       payment_method_collection: 'always',
@@ -104,12 +111,14 @@ export default async function handler(req) {
           caneos_interval: interval,
           caneos_addons: JSON.stringify(addonSpecs.map((s) => ({ id: s.id, quantity: s.quantity }))),
           allowed_countries: ALLOWED_COUNTRIES.join(','),
+          ...attribution,
         },
       },
       metadata: {
         caneos_tier: tier,
         caneos_interval: interval,
         caneos_addons: JSON.stringify(addonSpecs.map((s) => ({ id: s.id, quantity: s.quantity }))),
+        ...attribution,
       },
       success_url: siteBase + '/account/?checkout=success&session_id={CHECKOUT_SESSION_ID}',
       cancel_url: siteBase + '/pricing/?checkout=canceled',

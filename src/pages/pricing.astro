@@ -304,7 +304,14 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
             var res = await fetch(API_BASE + '/checkout', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ tier: tier, interval: currentPeriod }),
+              body: JSON.stringify({
+                tier: tier,
+                interval: currentPeriod,
+                attribution: (function () {
+                  try { return window.CaneOSAttribution ? window.CaneOSAttribution.get() || undefined : undefined; }
+                  catch (_err) { return undefined; }
+                })(),
+              }),
             });
             var data = await res.json();
             if (res.ok && data.url) {

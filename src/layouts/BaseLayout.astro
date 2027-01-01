@@ -44,6 +44,7 @@ const home = B;
     {schemas.map((s) => (
       <script type="application/ld+json" set:html={JSON.stringify(s)} />
     ))}
+    <script is:inline src={B + 'attribution.js'} defer></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

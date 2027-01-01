@@ -1,6 +1,7 @@
 import { getJSON, setJSON, deleteKey } from './store.mjs';
 import { generateSubscriberKey, hashKey, keyPrefix } from './keys.mjs';
 import { extractTierAndAddonsFromItems, isBillingCountryAllowed } from './plans.mjs';
+import { withAttribution } from './attribution.mjs';
 import { sendSetupEmail } from './email.mjs';
 import { createStripeClient, getStripeMode } from './stripe-client.mjs';
 
@@ -212,7 +213,7 @@ export async function handleStripeEvent(event, opts = {}) {
     };
 
     if (sub.email) {
-      const out = await ensureKeyAndNotify(sub, { mode: event.livemode ? 'live' : 'test' });
+      const out = await ensureKeyAndNotify(withAttribution(sub, existing, obj.metadata), { mode: event.livemode ? 'live' : 'test' });
       result = { handled: true, type: event.type, event_id: event.id, ...out };
     }
   } else if (event.type === 'customer.subscription.created' || event.type === 'customer.subscription.updated') {
@@ -251,7 +252,7 @@ export async function handleStripeEvent(event, opts = {}) {
         cancel_at_period_end: Boolean(obj.cancel_at_period_end),
         pending_downgrade_tier: obj.metadata?.pending_downgrade_tier || existing.pending_downgrade_tier || null,
       };
-      const out = await ensureKeyAndNotify(sub, { mode: event.livemode ? 'live' : 'test' });
+      const out = await ensureKeyAndNotify(withAttribution(sub, existing, obj.metadata), { mode: event.livemode ? 'live' : 'test' });
       result = { handled: true, type: event.type, event_id: event.id, ...out };
     }
   } else if (event.type === 'invoice.paid') {
