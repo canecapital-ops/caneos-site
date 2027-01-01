@@ -1,19 +1,19 @@
 # CaneOS — The operating system for your AI team.
 > Official site: https://www.os.cane.capital/
 > Operated by: Cane Capital LLC (a Nevada limited liability company)
-> Status: Waitlist open (launching soon; self-serve checkout and 14-day free trials open at launch)
+> Status: Live. Self-serve checkout and 14-day free trials are open.
 
 ## Overview
 CaneOS is a ready-made AI team. CaneOS is initially available for adults 18+ in the United States, Canada, Australia and New Zealand, with the United Kingdom coming soon. It will roll out globally from there. It comes preloaded with company-building rules from Alan S. Knitowski, serial founder, investor, former Nasdaq CEO and father of 7, plus six bots (Chief of Staff, Household, Travel, Health, Shopping, and Finance), ready-to-use skills, setup guides, and safety rules in every bot. Entrepreneur and Executive plans also include all 11 business functions, Board of Directors and Board of Advisors kits, links to the five CCDN cost calculators, and the Funding Sources Directory (public, firm-level info only, refreshed monthly). CaneOS runs in Grok Bot (Grok Bot fees are separate) and gets better every month with automatic updates while keeping your safety rules locked under your control.
 
-## Planned Launch Pricing (Waitlist Open)
+## Pricing
 Save with annual billing.
 - CaneOS Individual (1 adult): $29/month or $299/year (save $49/yr)
 - CaneOS Family (up to 6 adults): $49/month or $499/year (save $89/yr)
 - CaneOS Entrepreneur (1 founder, personal + business): $99/month or $999/year (save $189/yr) (Optional Family add-on: $29/month or $299/year (save $49/yr))
 - CaneOS Executive (up to 10 seats, includes quarterly briefing from Alan S. Knitowski): $999/month or $9,999/year (save $1,989/yr) (Optional extra seats: $99/month or $999/year (save $189/yr) each)
 
-## Billing & Refund Policy (at launch)
+## Billing & Refund Policy
 - 14-day free trial, card required up front, on every tier. Trial includes the core version; first paid charge unlocks the full library.
 - Monthly or annual billing in advance. Auto-renew with consent at checkout, advance reminders before trial end and annual renewals, one-click online cancellation.
 - No refunds or partial credits for unused time (except where required by law or billing error). Upgrades charged at full new price immediately; downgrades take effect at end of paid period.
@@ -22,9 +22,10 @@ Save with annual billing.
 
 ## Key Pages
 - Home: https://www.os.cane.capital/
-- Pricing & Waitlist: https://www.os.cane.capital/pricing/
+- Pricing: https://www.os.cane.capital/pricing/
 - About Alan S. Knitowski: https://www.os.cane.capital/about/
 - Help & FAQ: https://www.os.cane.capital/help/
+- Download Directions: https://www.os.cane.capital/help/directions/
 - Contact and Support: https://www.os.cane.capital/contact/
 - Terms of Service: https://www.os.cane.capital/terms/
 - Privacy Policy: https://www.os.cane.capital/privacy/
