@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import http from 'node:http';
 import {
   generateSubscriberKey,
   hashKey,
@@ -8,13 +7,11 @@ import {
   keyPrefix,
   isKeyActive,
 } from '../netlify/lib/keys.mjs';
-import {
-  signAdminRequest,
-  verifyAdminSignature,
-  upsertKey,
-  revokeKey,
-  flushOutbox,
-} from '../netlify/lib/playbook-push.mjs';
+import verify, { evaluateKey } from '../netlify/functions/key-verify.mjs';
+import { runVerifyScenarios } from './verify-scenarios.mjs';
+import { handleStripeEvent, getSubscriberByEmail, rotateSubscriberKey } from '../netlify/lib/subscribers.mjs';
+import { upsertKey, revokeKey, flushOutbox } from '../netlify/lib/playbook-push.mjs';
+import { listKeys, getJSON } from '../netlify/lib/store.mjs';
 import {
   createMagicLinkToken,
   consumeMagicLinkToken,
@@ -55,81 +52,58 @@ test('key expiry and status logic', () => {
   assert.equal(isKeyActive({ key_sha256: sha, status: 'revoked', paid_through: future }), false);
 });
 
-test('Playbook HMAC signing and verification', () => {
-  const secret = 'test_admin_secret_123';
-  const ts = Math.floor(Date.now() / 1000);
-  const body = JSON.stringify({ key_sha256: 'abc', tier: 'individual' });
-
-  const sig = signAdminRequest(ts, body, secret);
-  assert.equal(sig.startsWith('sha256='), true);
-  assert.equal(verifyAdminSignature(ts, body, sig, secret).ok, true);
-  assert.equal(verifyAdminSignature(ts, body + 'x', sig, secret).ok, false);
-  assert.equal(verifyAdminSignature(ts - 1000, body, sig, secret, 300).ok, false);
-
-  // DELETE empty body
-  const delSig = signAdminRequest(ts, '', secret);
-  assert.equal(verifyAdminSignature(ts, '', delSig, secret).ok, true);
+test('verify endpoint covers every subscription state and authentication', async (t) => {
+  clearMemoryStores();
+  process.env.CANEOS_KEY_VERIFY_SECRET = 'unit-test-verify-secret';
+  const results = await runVerifyScenarios();
+  for (const r of results) {
+    await t.test(r.name, () => assert.equal(r.pass, true, JSON.stringify(r.evidence)));
+  }
+  delete process.env.CANEOS_KEY_VERIFY_SECRET;
+  const res = await verify(new Request('http://localhost/api/key/verify', { method: 'POST', headers: { Authorization: 'Bearer ' }, body: '{}' }));
+  assert.equal(res.status, 401);
 });
 
-test('Playbook outbox queueing and flush against local mock server', async () => {
+test('verify endpoint: lapsed keys and canceled keys before period end', () => {
+  const base = { tier: 'individual', access: 'core', paid_through: '2027-02-01T00:00:00Z', addons: [] };
+  const before = Date.parse('2027-01-01T00:00:00Z');
+  const after = Date.parse('2027-02-01T00:00:00Z');
+  assert.equal(evaluateKey({ ...base, status: 'active' }, after).status, 'lapsed');
+  assert.equal(evaluateKey({ ...base, status: 'active' }, after).valid, false);
+  assert.equal(evaluateKey({ ...base, status: 'canceled' }, before).valid, true);
+  assert.equal(evaluateKey({ ...base, status: 'canceled' }, after).valid, false);
+});
+
+test('webhooks and rotation store state by hash without pushing to Playbook', async () => {
   clearMemoryStores();
-  delete process.env.CANEOS_UPDATE_BASE;
-  delete process.env.CANEOS_ADMIN_SECRET;
-
-  const sha = hashKey(generateSubscriberKey('test'));
-  const queued = await upsertKey({
-    key_sha256: sha,
-    tier: 'entrepreneur',
-    access: 'core',
-    status: 'active',
-    paid_through: new Date(Date.now() + 86400_000).toISOString(),
-    customer_ref: 'cus_test_outbox',
-    addons: [],
-  });
-  assert.equal(queued.queued, true);
-  assert.equal(queued.delivered, false);
-
-  // Start mock Playbook admin server
-  const received = [];
-  const secret = 'playbook_test_secret';
-  const server = http.createServer((req, res) => {
-    let raw = '';
-    req.on('data', (c) => { raw += c; });
-    req.on('end', () => {
-      const ts = req.headers['x-caneos-timestamp'];
-      const sig = req.headers['x-caneos-admin-signature'];
-      const v = verifyAdminSignature(ts, raw, sig, secret);
-      if (!v.ok) {
-        res.writeHead(401);
-        res.end(JSON.stringify({ error: v.reason }));
-        return;
-      }
-      received.push({ method: req.method, url: req.url, body: raw ? JSON.parse(raw) : null });
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ ok: true }));
-    });
-  });
-
-  await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  const port = server.address().port;
-  const baseUrl = 'http://127.0.0.1:' + port;
-
+  const original = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; throw new Error('unexpected network call'); };
   try {
-    const flushed = await flushOutbox({ baseUrl, adminSecret: secret });
-    assert.equal(flushed.flushed, 1);
-    assert.equal(flushed.remaining, 0);
-    assert.equal(received.length, 1);
-    assert.equal(received[0].method, 'POST');
-    assert.equal(received[0].url, '/v1/admin/keys');
-    assert.equal(received[0].body.key_sha256, sha);
+    const email = 'rotate@example.com';
+    await handleStripeEvent({ id: 'evt_rotate_1', type: 'checkout.session.completed', livemode: false,
+      data: { object: { mode: 'subscription', customer: 'cus_rotate', subscription: 'sub_rotate',
+        customer_details: { email }, metadata: { caneos_tier: 'family', caneos_addons: '[]' } } } });
+    const sub = await getSubscriberByEmail(email);
+    const rec = await getJSON('keys', sub.key_sha256);
+    assert.equal(rec.tier, 'family');
+    assert.equal(rec.access, 'core');
+    assert.equal(rec.status, 'active');
+    assert.equal(rec.customer_ref, 'cus_rotate');
+    assert.deepEqual(rec.addons, []);
+    assert.ok(rec.paid_through);
 
-    const rev = await revokeKey(sha, { baseUrl, adminSecret: secret });
-    assert.equal(rev.delivered, true);
-    assert.equal(received.length, 2);
-    assert.equal(received[1].method, 'DELETE');
-    assert.equal(received[1].url, '/v1/admin/keys/' + sha);
+    const rotated = await rotateSubscriberKey(email);
+    assert.equal(await getJSON('keys', sub.key_sha256), null);
+    assert.equal((await getJSON('keys', hashKey(rotated.key))).tier, 'family');
+
+    assert.equal((await upsertKey({})).disabled, true);
+    assert.equal((await revokeKey(sub.key_sha256)).disabled, true);
+    assert.equal((await flushOutbox()).disabled, true);
+    assert.deepEqual(await listKeys('outbox'), []);
+    assert.equal(calls, 0);
   } finally {
-    server.close();
+    globalThis.fetch = original;
   }
 });
 

@@ -1,7 +1,6 @@
 import { getJSON, setJSON, deleteKey } from './store.mjs';
 import { generateSubscriberKey, hashKey, keyPrefix } from './keys.mjs';
 import { extractTierAndAddonsFromItems } from './plans.mjs';
-import { upsertKey, revokeKey } from './playbook-push.mjs';
 import { sendSetupEmail } from './email.mjs';
 import { getStripeMode } from './stripe-client.mjs';
 
@@ -30,11 +29,28 @@ export async function getSubscriberByCustomer(customerId) {
 export async function saveSubscriber(record) {
   const email = normEmail(record.email);
   if (!email) throw new Error('Subscriber email is required');
+  const prior = await getJSON('subscribers', 'email:' + email);
+  // Later or out-of-order webhooks must not reactivate a revoked key.
+  if (prior?.status === 'revoked' && prior.key_sha256 && prior.key_sha256 === record.key_sha256) {
+    record = { ...record, status: 'revoked', stripe_status: 'revoked' };
+  }
   const clean = {
     ...record,
     email,
     updated_at: new Date().toISOString(),
   };
+  if (clean.key_sha256) {
+    await setJSON('keys', clean.key_sha256, {
+      key_sha256: clean.key_sha256,
+      tier: clean.tier,
+      access: clean.access,
+      status: clean.stripe_status === 'trialing' && clean.status === 'active' ? 'trialing' : clean.status,
+      paid_through: clean.paid_through || null,
+      addons: clean.addons || [],
+      customer_ref: clean.customer_id || null,
+      updated_at: clean.updated_at,
+    });
+  }
   await setJSON('subscribers', 'email:' + email, clean);
   if (clean.customer_id) {
     await setJSON('subscribers', 'cust:' + clean.customer_id, { email });
@@ -78,36 +94,21 @@ export async function rotateSubscriberKey(email, opts = {}) {
   // Clear any old unrevealed key since we return the new key immediately once
   await deleteKey('pending_reveal', 'email:' + updated.email);
 
-  // Push new key upsert first, then revoke old hash
-  const upsertRes = await upsertKey({
-    key_sha256: newSha,
-    tier: updated.tier,
-    access: updated.access,
-    status: updated.status,
-    paid_through: updated.paid_through,
-    customer_ref: updated.customer_id,
-    addons: updated.addons || [],
-  }, opts.pushOpts);
-
-  let revokeRes = null;
-  if (oldSha && oldSha !== newSha) {
-    revokeRes = await revokeKey(oldSha, opts.pushOpts);
-  }
+  // The old hash stops verifying immediately after rotation.
+  if (oldSha && oldSha !== newSha) await deleteKey('keys', oldSha);
 
   return {
     ok: true,
     key: newKey,
     key_sha256: newSha,
     key_prefix: updated.key_prefix,
-    upsert: upsertRes,
-    revoke: revokeRes,
   };
 }
 
 /**
  * Ensures a subscriber has a key issued; if newly issued, stores one-time reveal and sends setup email.
  */
-async function ensureKeyAndNotify(sub, { mode, pushOpts, sendEmailNow = true } = {}) {
+async function ensureKeyAndNotify(sub, { mode, sendEmailNow = true } = {}) {
   let plainKey = null;
   let newlyIssued = false;
 
@@ -127,15 +128,6 @@ async function ensureKeyAndNotify(sub, { mode, pushOpts, sendEmailNow = true } =
 
   const saved = await saveSubscriber(sub);
 
-  const pushRes = await upsertKey({
-    key_sha256: saved.key_sha256,
-    tier: saved.tier,
-    access: saved.access,
-    status: saved.status,
-    paid_through: saved.paid_through,
-    customer_ref: saved.customer_id,
-    addons: saved.addons || [],
-  }, pushOpts);
 
   let emailRes = null;
   if (newlyIssued && sendEmailNow && plainKey) {
@@ -147,7 +139,7 @@ async function ensureKeyAndNotify(sub, { mode, pushOpts, sendEmailNow = true } =
     });
   }
 
-  return { subscriber: saved, newlyIssued, push: pushRes, email: emailRes };
+  return { subscriber: saved, newlyIssued, email: emailRes };
 }
 
 /**
@@ -190,7 +182,7 @@ export async function handleStripeEvent(event, opts = {}) {
     };
 
     if (sub.email) {
-      const out = await ensureKeyAndNotify(sub, { mode: event.livemode ? 'live' : 'test', pushOpts: opts.pushOpts });
+      const out = await ensureKeyAndNotify(sub, { mode: event.livemode ? 'live' : 'test' });
       result = { handled: true, type: event.type, event_id: event.id, ...out };
     }
   } else if (event.type === 'customer.subscription.created' || event.type === 'customer.subscription.updated') {
@@ -223,12 +215,13 @@ export async function handleStripeEvent(event, opts = {}) {
         addons: parsed.addons.length ? parsed.addons : (existing.addons || []),
         access,
         status: mappedStatus,
+        stripe_status: obj.status || null,
         trial_end: trialEnd,
         paid_through: isTrial ? (trialEnd || periodEnd) : periodEnd,
         cancel_at_period_end: Boolean(obj.cancel_at_period_end),
         pending_downgrade_tier: obj.metadata?.pending_downgrade_tier || existing.pending_downgrade_tier || null,
       };
-      const out = await ensureKeyAndNotify(sub, { mode: event.livemode ? 'live' : 'test', pushOpts: opts.pushOpts });
+      const out = await ensureKeyAndNotify(sub, { mode: event.livemode ? 'live' : 'test' });
       result = { handled: true, type: event.type, event_id: event.id, ...out };
     }
   } else if (event.type === 'invoice.paid') {
@@ -242,10 +235,11 @@ export async function handleStripeEvent(event, opts = {}) {
       const sub = {
         ...existing,
         status: 'active',
+        stripe_status: amountPaid > 0 ? 'active' : existing.stripe_status,
         access: amountPaid > 0 ? 'full' : (existing.access || 'core'),
         paid_through: periodEnd,
       };
-      const out = await ensureKeyAndNotify(sub, { mode: event.livemode ? 'live' : 'test', pushOpts: opts.pushOpts });
+      const out = await ensureKeyAndNotify(sub, { mode: event.livemode ? 'live' : 'test' });
       result = { handled: true, type: event.type, event_id: event.id, amount_paid: amountPaid, ...out };
     }
   } else if (event.type === 'invoice.payment_failed') {
@@ -257,16 +251,7 @@ export async function handleStripeEvent(event, opts = {}) {
         ...existing,
         status: 'past_due',
       });
-      const pushRes = await upsertKey({
-        key_sha256: sub.key_sha256,
-        tier: sub.tier,
-        access: sub.access,
-        status: 'past_due',
-        paid_through: sub.paid_through,
-        customer_ref: sub.customer_id,
-        addons: sub.addons || [],
-      }, opts.pushOpts);
-      result = { handled: true, type: event.type, event_id: event.id, subscriber: sub, push: pushRes };
+      result = { handled: true, type: event.type, event_id: event.id, subscriber: sub };
     }
   } else if (event.type === 'customer.subscription.deleted') {
     const customerId = typeof obj.customer === 'string' ? obj.customer : obj.customer?.id;
@@ -279,16 +264,7 @@ export async function handleStripeEvent(event, opts = {}) {
         paid_through: periodEnd,
         cancel_at_period_end: true,
       });
-      const pushRes = await upsertKey({
-        key_sha256: sub.key_sha256,
-        tier: sub.tier,
-        access: sub.access,
-        status: 'canceled',
-        paid_through: sub.paid_through,
-        customer_ref: sub.customer_id,
-        addons: sub.addons || [],
-      }, opts.pushOpts);
-      result = { handled: true, type: event.type, event_id: event.id, subscriber: sub, push: pushRes };
+      result = { handled: true, type: event.type, event_id: event.id, subscriber: sub };
     }
   } else if (
     event.type === 'charge.refunded' ||
@@ -305,8 +281,7 @@ export async function handleStripeEvent(event, opts = {}) {
         revoked_reason: event.type,
       });
       await deleteKey('pending_reveal', 'email:' + sub.email);
-      const revokeRes = await revokeKey(sub.key_sha256, opts.pushOpts);
-      result = { handled: true, type: event.type, event_id: event.id, subscriber: sub, revoke: revokeRes };
+      result = { handled: true, type: event.type, event_id: event.id, subscriber: sub };
     }
   }
 

@@ -27,14 +27,25 @@ export async function sendEmail({ to, subject, text, html, kind = 'transactional
         Authorization: 'Bearer ' + apiKey,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ from, to: [to], subject, text, html }),
+      body: JSON.stringify({ from, to: [to], subject, text, html, ...(process.env.EMAIL_REPLY_TO ? { reply_to: process.env.EMAIL_REPLY_TO } : {}) }),
     });
     if (!res.ok) {
       const body = await res.text().catch(() => '');
       throw new Error('Resend error ' + res.status + ': ' + body.slice(0, 200));
     }
     const data = await res.json();
-    return { delivered: true, provider: 'resend', id: data.id || id };
+    if (!data.id) throw new Error('Resend response did not include an email id');
+    try {
+      await setJSON('email-deliveries', id, {
+        provider: 'resend', provider_id: data.id, kind,
+        to_sha256: crypto.createHash('sha256').update(String(to).toLowerCase()).digest('hex'),
+        sent_at: new Date().toISOString(),
+      });
+    } catch {
+      // The email was accepted; do not fail and risk sending it again.
+      console.error('Could not store email delivery receipt');
+    }
+    return { delivered: true, provider: 'resend', id: data.id };
   }
 
   if (provider === 'gmail') {

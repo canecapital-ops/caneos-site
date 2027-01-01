@@ -5,7 +5,7 @@ Use this checklist when Alan approves flipping CaneOS from waitlist to live self
 ## Architecture
 - **Static site:** `https://www.os.cane.capital/` (Astro static build on GitHub Pages `gh-pages` branch).
 - **Serverless API + Forms:** `https://timely-manatee-135d41.netlify.app/api/*` (Netlify Functions + Netlify Blobs, free tier; preserves `caneos-waitlist` and `caneos-newsletter` Netlify Forms).
-- **Update server push:** `POST {CANEOS_UPDATE_BASE}/v1/admin/keys` and `DELETE {CANEOS_UPDATE_BASE}/v1/admin/keys/<key_sha256>`, signed with `X-CaneOS-Timestamp` and `X-CaneOS-Admin-Signature: sha256=<HMAC-SHA256>`.
+- **Update server verification:** Playbook's stateless update server calls `POST https://timely-manatee-135d41.netlify.app/api/key/verify`. Stripe webhooks store key state in persistent Netlify Blobs (`caneos-keys`). See [docs/key-verify.md](docs/key-verify.md). Legacy admin push and outbox are disabled.
 
 ## Step 1 — Complete Sandbox Verification First
 1. Obtain sandbox `sk_test_...` and `whsec_...` from the "CaneOS Test" Stripe sandbox (created by the 7:30 AM CT Jan 1 routine).
@@ -25,9 +25,10 @@ Use this checklist when Alan approves flipping CaneOS from waitlist to live self
    - `STRIPE_WEBHOOK_SECRET` (`whsec_...`)
    - `STRIPE_PORTAL_CONFIGURATION_ID` (from `stripe-setup.mjs` output)
    - `SESSION_SECRET` (32+ random bytes hex)
-   - `CANEOS_UPDATE_BASE` and `CANEOS_ADMIN_SECRET` (from Playbook)
-   - `EMAIL_PROVIDER` (`test` until transactional email provider is approved; then `resend` or `gmail`)
-5. Run `node scripts/e2e-checklist.mjs` against the sandbox and confirm all 11 items pass (including US/CA/GB/AU/NZ Stripe Tax calculations).
+   - `CANEOS_KEY_VERIFY_SECRET` (already generated; stored on the box in `/home/box/shared/secrets/caneos-key-verify-secret`, and loaded into Playbook's server secrets)
+   - `CANEOS_UPDATE_BASE=https://caneos-updates.apps.grok.bot` (health reports configuration only and does not require this server to be reachable)
+   - `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM=CaneOS <hello@os.cane.capital>` and `EMAIL_REPLY_TO=support@cane.capital` (configured)
+5. Run `node scripts/e2e-checklist.mjs` against the sandbox and confirm all checks pass (including US/CA/GB/AU/NZ Stripe Tax calculations).
 
 ## Step 2 — Switch to Live Stripe (Requires Alan's Explicit Approval)
 1. Confirm UK VAT registration status if selling to GB (or keep GB restricted until approved).
@@ -40,12 +41,9 @@ Use this checklist when Alan approves flipping CaneOS from waitlist to live self
    - `STRIPE_SECRET_KEY=sk_live_...`
    - `STRIPE_WEBHOOK_SECRET=whsec_...` (live endpoint secret)
    - `STRIPE_PORTAL_CONFIGURATION_ID=bpc_...` (live portal config id)
-   - `EMAIL_PROVIDER=resend` (or `gmail`) + provider credentials, `EMAIL_FROM=CaneOS <support@cane.capital>`
-   - Live `CANEOS_UPDATE_BASE` and `CANEOS_ADMIN_SECRET`
-5. Flush any queued outbox items if needed:
-   ```bash
-   curl -X POST https://timely-manatee-135d41.netlify.app/api/outbox/flush -H "Authorization: Bearer $CANEOS_ADMIN_SECRET"
-   ```
+   - keep `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM=CaneOS <hello@os.cane.capital>` and `EMAIL_REPLY_TO=support@cane.capital`
+   - Confirm `CANEOS_KEY_VERIFY_SECRET` matches the secret on Playbook's live update server, and confirm `CANEOS_UPDATE_BASE`. Ensure `CANEOS_LEGACY_PUSH_ENABLED` is unset or `false`.
+5. Remove the two generated test key records and the temporary Resend test subscriber for alanknit@cane.capital (all marked `test_seed: true`) and any sandbox subscriber and key records from Netlify Blobs before accepting live purchases. Sandbox and live currently share the same site-wide stores. Leave the legacy outbox disabled.
 
 ## Step 3 — Flip the Site Switch in One Commit
 1. Edit `src/config/purchase.ts` and set:
@@ -60,3 +58,17 @@ Use this checklist when Alan approves flipping CaneOS from waitlist to live self
 3. Deploy `dist/` to `gh-pages` and push `main`.
 4. Run `node /workspace/cane-capital/properties/ops/prelaunch-check.mjs --urls https://www.os.cane.capital/,https://www.os.cane.capital/pricing/` and `node /workspace/cane-capital/properties/ops/revenue-health-check.mjs`.
 5. Run one real $1/trial smoke check and verify key issuance, email delivery, `/account/`, and Customer Portal cancel.
+
+## Transactional email (Resend)
+
+Resend (free): alanknit@cane.capital via Google SSO, domain os.cane.capital verified, API key caneos-netlify-test in Netlify env.
+
+Resend delivery receipts (provider ID, email type and hashed recipient only) are stored in Netlify Blobs under `caneos-email-deliveries`.
+
+Porkbun DNS records for Resend on cane.capital (preserve these existing records):
+
+| Type | Host | Value |
+|---|---|---|
+| TXT | `resend._domainkey.os` | `p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCcpHq3N0cZOyCLpQ6lQvLL+59fSkcpIKrI4+wsQx7jPb3D09z3AQndqXamISLutsvOsJJLNjxzHc6glDrsnGDaegYziAwyfC/a7ocioTr6O1NyZbfqy3sT5Sd/vaieAaC4wk0v1mTivIJHlUOIaibULvWY3s21apB61xI9aMPznQIDAQAB` |
+| CNAME | `rsend.os` | `rsend.forge.rmta.net` |
+| CNAME | `send.os` | `send.forge.rmta.net` |

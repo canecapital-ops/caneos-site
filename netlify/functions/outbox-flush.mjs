@@ -1,9 +1,11 @@
 import crypto from 'node:crypto';
 import { jsonResponse } from '../lib/stripe-client.mjs';
-import { flushOutbox } from '../lib/playbook-push.mjs';
+import { flushOutbox, legacyPushEnabled } from '../lib/playbook-push.mjs';
 
 export default async function handler(req) {
   if (req.method !== 'POST') return jsonResponse(req, 405, { error: 'Method not allowed' });
+
+  if (!legacyPushEnabled()) return jsonResponse(req, 410, { error: 'Admin push is disabled. Use POST /api/key/verify.' });
 
   const secret = process.env.CANEOS_ADMIN_SECRET;
   if (!secret) {

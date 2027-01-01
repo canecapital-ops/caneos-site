@@ -3,7 +3,7 @@
  * scripts/e2e-checklist.mjs — End-to-end CaneOS purchase path checklist runner.
  *
  * Works against:
- *   - Mock Stripe + Mock Playbook Admin Server (when STRIPE_SECRET_KEY is not set)
+ *   - Mock Stripe + key verification (when STRIPE_SECRET_KEY is not set)
  *   - Real Stripe Test Sandbox (when STRIPE_SECRET_KEY=sk_test_... is set)
  *
  * Writes audit/e2e-<timestamp>.json and audit/e2e-<timestamp>.md with pass/fail/skip and evidence.
@@ -14,7 +14,8 @@ import path from 'node:path';
 import Stripe from 'stripe';
 
 import { clearMemoryStores } from '../netlify/lib/store.mjs';
-import { verifyAdminSignature } from '../netlify/lib/playbook-push.mjs';
+import { callVerify, runVerifyScenarios } from '../tests/verify-scenarios.mjs';
+import { hashKey } from '../netlify/lib/keys.mjs';
 import { listTestEmails } from '../netlify/lib/email.mjs';
 import { getSubscriberByEmail } from '../netlify/lib/subscribers.mjs';
 import { PLANS, ADDONS } from '../netlify/lib/plans.mjs';
@@ -40,41 +41,6 @@ process.env.CANEOS_STORE_MODE = 'memory';
 process.env.EMAIL_PROVIDER = 'test';
 process.env.SESSION_SECRET = process.env.SESSION_SECRET || 'e2e_test_session_secret_32_bytes_min';
 process.env.STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || 'whsec_test_e2e_checklist_secret';
-
-const MOCK_ADMIN_SECRET = 'e2e_mock_playbook_admin_secret';
-
-function startMockPlaybookServer() {
-  const events = [];
-  const server = http.createServer((req, res) => {
-    let raw = '';
-    req.on('data', (c) => { raw += c; });
-    req.on('end', () => {
-      const ts = req.headers['x-caneos-timestamp'];
-      const sig = req.headers['x-caneos-admin-signature'];
-      const check = verifyAdminSignature(ts, raw, sig, MOCK_ADMIN_SECRET);
-      if (!check.ok) {
-        res.writeHead(401, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: check.reason }));
-        return;
-      }
-      const entry = {
-        method: req.method,
-        url: req.url,
-        hmac_verified: true,
-        body: raw ? JSON.parse(raw) : null,
-        at: new Date().toISOString(),
-      };
-      events.push(entry);
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ ok: true }));
-    });
-  });
-  return new Promise((resolve) => {
-    server.listen(0, '127.0.0.1', () => {
-      resolve({ server, url: 'http://127.0.0.1:' + server.address().port, events });
-    });
-  });
-}
 
 function startMockStripeServer() {
   const prices = [];
@@ -150,9 +116,8 @@ async function sendSignedWebhook(stripe, eventPayload) {
 
 async function run() {
   clearMemoryStores();
-  const mockPlaybook = await startMockPlaybookServer();
-  process.env.CANEOS_UPDATE_BASE = mockPlaybook.url;
-  process.env.CANEOS_ADMIN_SECRET = MOCK_ADMIN_SECRET;
+  // Local fixture secret only; never use a deployed secret in this runner.
+  process.env.CANEOS_KEY_VERIFY_SECRET = 'e2e_local_verify_secret';
 
   let mockStripe = null;
   if (!isRealSandbox) {
@@ -252,13 +217,13 @@ async function run() {
       setup_email_id: setupEmails[0]?.id,
     });
 
-    // 4. Key upsert to mock Playbook update server (HMAC verified)
-    const upserts = mockPlaybook.events.filter((e) => e.method === 'POST' && e.url === '/v1/admin/keys');
+    // 4. Key verification
+    const trialVerify = await callVerify(subAfterTrial.key_sha256);
     record(
-      'playbook_key_upsert',
-      'Key upsert to Playbook update server (HMAC-SHA256 verified)',
-      upserts.length >= 1 && upserts.every((u) => u.hmac_verified) ? 'PASS' : 'FAIL',
-      { upsert_count: upserts.length, latest_body: upserts[upserts.length - 1]?.body }
+      'key_verify_checkout',
+      'Checkout and trial store a key that verifies (core)',
+      trialVerify.http === 200 && trialVerify.body.valid === true && trialVerify.body.access === 'core' ? 'PASS' : 'FAIL',
+      trialVerify.body
     );
 
     // 5. Upgrade (immediate proration + first paid invoice > 0 -> access=full, tier=entrepreneur)
@@ -425,13 +390,15 @@ async function run() {
     }));
     const portalJson = await portalRes.json();
 
-    const revokeDeletes = mockPlaybook.events.filter((e) => e.method === 'DELETE' && e.url.startsWith('/v1/admin/keys/'));
+    const oldKeyCheck = await callVerify(hashKey(rev1Json.key || ''));
+    const newKeyCheck = await callVerify(hashKey(rotJson.key || ''));
     const acctPass = acctRes.status === 200
       && acctJson.has_unrevealed_key === true
       && rev1.status === 200 && /^cos_test_[0-9A-Za-z]{32}$/.test(rev1Json.key)
       && rev2.status === 409
       && rotRes.status === 200 && /^cos_test_[0-9A-Za-z]{32}$/.test(rotJson.key) && rotJson.key !== rev1Json.key
-      && revokeDeletes.length >= 1
+      && oldKeyCheck.body.status === 'unknown'
+      && newKeyCheck.body.status !== 'unknown'
       && portalRes.status === 200 && Boolean(portalJson.url);
 
     record(
@@ -443,10 +410,17 @@ async function run() {
         first_reveal_ok: rev1.status === 200,
         second_reveal_status: rev2.status,
         rotate_ok: rotRes.status === 200,
-        playbook_delete_calls: revokeDeletes.length,
+        old_key_status: oldKeyCheck.body.status,
+        new_key_status: newKeyCheck.body.status,
         portal_url: portalJson.url,
       }
     );
+
+    const scenarios = await runVerifyScenarios(async (event) => {
+      const r = await sendSignedWebhook(stripe, event);
+      return { httpStatus: r.status };
+    });
+    for (const s of scenarios) record(s.id, s.name, s.pass ? 'PASS' : 'FAIL', s.evidence);
 
     // 10. Tax calculations for US, CA, GB, AU, NZ (sandbox only; SKIPPED on mock)
     const markets = [
@@ -502,7 +476,6 @@ async function run() {
       record('forms_receiver', 'Waitlist and newsletter Netlify forms endpoint', 'FAIL', { error: err?.message || String(err) });
     }
   } finally {
-    mockPlaybook.server.close();
     if (mockStripe) mockStripe.server.close();
   }
 

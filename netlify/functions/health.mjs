@@ -7,7 +7,8 @@ export default async function handler(req) {
 
   const stripeMode = getStripeMode();
   const store = await storeHealthCheck();
-  const updateServerConfigured = Boolean(process.env.CANEOS_UPDATE_BASE && process.env.CANEOS_ADMIN_SECRET);
+  // Configuration only; health does not depend on the update server being reachable.
+  const updateServerConfigured = Boolean(process.env.CANEOS_UPDATE_BASE);
   const emailProvider = (process.env.EMAIL_PROVIDER || 'test').toLowerCase();
 
   return jsonResponse(req, store.ok ? 200 : 503, {
@@ -18,6 +19,7 @@ export default async function handler(req) {
     blobs_ok: store.ok,
     store_mode: store.mode,
     update_server_configured: updateServerConfigured,
+    key_verify_configured: Boolean(process.env.CANEOS_KEY_VERIFY_SECRET),
     email_provider: emailProvider,
     timestamp: new Date().toISOString(),
   });

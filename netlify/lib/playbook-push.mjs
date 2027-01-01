@@ -34,6 +34,12 @@ export function verifyAdminSignature(timestamp, rawBody, signatureHeader, secret
   return { ok: true };
 }
 
+// The update server now verifies keys through POST /api/key/verify.
+// Legacy admin pushes and their outbox are disabled unless explicitly enabled.
+export function legacyPushEnabled() {
+  return process.env.CANEOS_LEGACY_PUSH_ENABLED === 'true';
+}
+
 function getConfig(opts = {}) {
   const base = (opts.baseUrl ?? process.env.CANEOS_UPDATE_BASE ?? '').replace(/\/+$/, '');
   const secret = opts.adminSecret ?? process.env.CANEOS_ADMIN_SECRET ?? '';
@@ -92,6 +98,7 @@ async function enqueueOutbox(entry) {
 }
 
 export async function upsertKey(payload, opts = {}) {
+  if (!legacyPushEnabled()) return { delivered: false, queued: false, disabled: true, reason: 'legacy_push_disabled' };
   const body = {
     key_sha256: payload.key_sha256,
     tier: payload.tier,
@@ -126,6 +133,7 @@ export async function upsertKey(payload, opts = {}) {
 }
 
 export async function revokeKey(keySha256, opts = {}) {
+  if (!legacyPushEnabled()) return { delivered: false, queued: false, disabled: true, reason: 'legacy_push_disabled' };
   const { base, secret } = getConfig(opts);
   if (!base || !secret) {
     const outboxId = await enqueueOutbox({ op: 'revoke', key_sha256: keySha256 });
@@ -150,6 +158,7 @@ export async function revokeKey(keySha256, opts = {}) {
 }
 
 export async function flushOutbox(opts = {}) {
+  if (!legacyPushEnabled()) return { delivered: false, queued: false, disabled: true, reason: 'legacy_push_disabled' };
   const { base, secret } = getConfig(opts);
   if (!base || !secret) {
     return { flushed: 0, remaining: (await listKeys('outbox')).length, reason: 'update_server_not_configured' };
