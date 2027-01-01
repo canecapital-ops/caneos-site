@@ -27,13 +27,15 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
         <button type="button" class="toggle-btn" data-period-btn="yearly" aria-pressed="false">Yearly</button>
       </div>
 
+      <p class="fine-print" style="margin:0 0 20px;">Yearly plans give you 2 months free: you pay 10 times the monthly price for a full year.</p>
+
       <div class="grid-4" id="plan-grid">
         <!-- 1. Individual -->
         <article class="plan-card" data-plan="CaneOS Individual">
           <div>
             <h2 class="plan-name">CaneOS Individual</h2>
-            <p class="plan-price-row" data-price-monthly="$29/month" data-price-yearly="$249/year">$29/month</p>
-            <p class="plan-price-alt" data-alt-monthly="or $249/year" data-alt-yearly="or $29/month">or $249/year</p>
+            <p class="plan-price-row" data-price-monthly="$29/month" data-price-yearly="$299/year">$29/month</p>
+            <p class="plan-price-alt" data-alt-monthly="or $299/year" data-alt-yearly="or $29/month">or $299/year</p>
             <span class="plan-seats">1 adult</span>
             <p class="plan-who">For one adult who wants help with everyday life.</p>
             <p class="plan-lead">Includes:</p>
@@ -56,8 +58,8 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
         <article class="plan-card" data-plan="CaneOS Family">
           <div>
             <h2 class="plan-name">CaneOS Family</h2>
-            <p class="plan-price-row" data-price-monthly="$59/month" data-price-yearly="$499/year">$59/month</p>
-            <p class="plan-price-alt" data-alt-monthly="or $499/year" data-alt-yearly="or $59/month">or $499/year</p>
+            <p class="plan-price-row" data-price-monthly="$49/month" data-price-yearly="$499/year">$49/month</p>
+            <p class="plan-price-alt" data-alt-monthly="or $499/year" data-alt-yearly="or $49/month">or $499/year</p>
             <span class="plan-seats">Up to 6 adults</span>
             <p class="plan-who">For adult family members who want to organize life together.</p>
             <p class="plan-lead">Everything in Individual, plus:</p>
@@ -77,8 +79,8 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
         <article class="plan-card featured" data-plan="CaneOS Entrepreneur">
           <div>
             <h2 class="plan-name">CaneOS Entrepreneur</h2>
-            <p class="plan-price-row" data-price-monthly="$149/month" data-price-yearly="$1,249/year">$149/month</p>
-            <p class="plan-price-alt" data-alt-monthly="or $1,249/year" data-alt-yearly="or $149/month">or $1,249/year</p>
+            <p class="plan-price-row" data-price-monthly="$99/month" data-price-yearly="$999/year">$99/month</p>
+            <p class="plan-price-alt" data-alt-monthly="or $999/year" data-alt-yearly="or $99/month">or $999/year</p>
             <span class="plan-seats">1 founder</span>
             <p class="plan-who">For a founder starting or running a business (personal + business).</p>
             <p class="plan-lead">Everything in Family, plus:</p>
@@ -91,7 +93,7 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
               <li>Links to the five CCDN cost calculators by function</li>
               <li>Funding Sources Directory (public, firm-level info only, updated monthly)</li>
             </ul>
-            <p class="plan-addon"><strong>Optional:</strong> Family add-on, $39/month or $329/year</p>
+            <p class="plan-addon"><strong>Optional:</strong> Family add-on, $29/month or $299/year</p>
           </div>
           <div class="plan-cta-wrap">
             <button type="button" class="btn btn-primary btn-full" data-waitlist-pick="CaneOS Entrepreneur">
@@ -104,8 +106,8 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
         <article class="plan-card" data-plan="CaneOS Executive">
           <div>
             <h2 class="plan-name">CaneOS Executive</h2>
-            <p class="plan-price-row" data-price-monthly="$1,500/month" data-price-yearly="$14,900/year">$1,500/month</p>
-            <p class="plan-price-alt" data-alt-monthly="or $14,900/year" data-alt-yearly="or $1,500/month">or $14,900/year</p>
+            <p class="plan-price-row" data-price-monthly="$999/month" data-price-yearly="$9,999/year">$999/month</p>
+            <p class="plan-price-alt" data-alt-monthly="or $9,999/year" data-alt-yearly="or $999/month">or $9,999/year</p>
             <span class="plan-seats">Up to 10 seats</span>
             <p class="plan-who">For leadership teams that want to use AI together.</p>
             <p class="plan-lead">Everything in Entrepreneur, plus:</p>
@@ -161,10 +163,10 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
             <div class="form-group">
               <label for="wl-plan">Preferred plan</label>
               <select id="wl-plan" name="plan" class="form-select">
-                <option value="CaneOS Individual">CaneOS Individual ($29/mo or $249/yr)</option>
-                <option value="CaneOS Family">CaneOS Family ($59/mo or $499/yr)</option>
-                <option value="CaneOS Entrepreneur">CaneOS Entrepreneur ($149/mo or $1,249/yr)</option>
-                <option value="CaneOS Executive">CaneOS Executive ($1,500/mo or $14,900/yr)</option>
+                <option value="CaneOS Individual">CaneOS Individual ($29/mo or $299/yr)</option>
+                <option value="CaneOS Family">CaneOS Family ($49/mo or $499/yr)</option>
+                <option value="CaneOS Entrepreneur">CaneOS Entrepreneur ($99/mo or $999/yr)</option>
+                <option value="CaneOS Executive">CaneOS Executive ($999/mo or $9,999/yr)</option>
               </select>
             </div>
             <div class="form-group">
@@ -227,7 +229,7 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
 
       <div class="faq-item">
         <h3>What add-ons can I buy at launch?</h3>
-        <p>Entrepreneur includes one founder. You can add an optional Family add-on for $39 a month or $329 a year. Each add-on uses the same billing period as your plan. Executive includes up to 10 seats. You can add more seats for $99 per seat per month or $999 per seat per year. Add or remove add-ons online.</p>
+        <p>Entrepreneur includes one founder. You can add an optional Family add-on for $29 a month or $299 a year. Each add-on uses the same billing period as your plan. Executive includes up to 10 seats. You can add more seats for $99 per seat per month or $999 per seat per year. Add or remove add-ons online.</p>
       </div>
 
       <div class="faq-item">
