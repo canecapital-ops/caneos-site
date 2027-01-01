@@ -63,6 +63,11 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
       <h2>Trial, renewal, and cancellation</h2>
       <div class="faq-item">
+        <h3>How do I start my free trial?</h3>
+        <p>Pick a plan on the <a href={B + 'pricing/'}>Pricing Page</a>. Every plan starts with a 14-day free trial, and you can cancel anytime.</p>
+        <a href={B + '#plans'} class="btn btn-primary">Start Your Free Trial</a>
+      </div>
+      <div class="faq-item">
         <h3>How does the 14-day free trial work?</h3>
         <p>{PURCHASE_LIVE ? "Every tier includes" : "At launch, every tier includes"} a 14-day free trial with a card required up front. The trial includes the core version. Your first paid charge unlocks the full library for your plan. Cancel during the trial and you won't be charged.</p>
       </div>
