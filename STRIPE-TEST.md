@@ -18,7 +18,7 @@ Prices are looked up by Stripe lookup key; no price-ID environment variables are
 - Netlify deploy: 6b374c7f7b6bcea82a78d2c2 (https://6b374c7f7b6bcea82a78d2c2--timely-manatee-135d41.netlify.app)
 - Netlify environment: STRIPE_SECRET_KEY (test), STRIPE_WEBHOOK_SECRET, STRIPE_PORTAL_CONFIGURATION_ID, SESSION_SECRET. Existing update-server and email variables were preserved.
 - Stripe Tax: active; head office Austin, TX, US 78703; default tax behavior exclusive; 0 tax registrations.
-- Portal: cancellation at period end; upgrades invoiced immediately with proration; downgrades scheduled at period end.
+- Portal: cancellation at period end; plan switching OFF, quantity changes OFF, proration OFF (updated Jan 1, 2027 ~1:20 AM CT). Stripe cannot limit portal switching to downgrades, so upgrades, downgrades and add-on changes go through `/api/plan-change`.
 - Full audit: [audit/e2e-2027-01-01T06-55-26-182Z.md](audit/e2e-2027-01-01T06-55-26-182Z.md) and [audit/e2e-2027-01-01T06-55-26-182Z.json](audit/e2e-2027-01-01T06-55-26-182Z.json).
 
 ## Results
@@ -61,3 +61,12 @@ Prices are looked up by Stripe lookup key; no price-ID environment variables are
 - The original Checkout subscription sub_1UszbRFVUzmO5W2Hsr3dyVUi is set to cancel at the end of its trial. The test-clock subscription sub_1UsziKFVUzmO5W2H9JcwA64v is canceled.
 - Pin live webhook endpoints to Stripe API version 2025-02-24.acacia.
 - GB billing remains blocked in live mode in netlify/lib/plans.mjs until UK VAT registration is complete.
+
+## Plan changes without proration (Jan 1, 2027, ~1:25 AM CT)
+
+- `GET /api/plan-change` lists options; `GET /api/plan-change?tier=entrepreneur&interval=monthly` (or `?addon=family_addon&quantity=1`) previews the exact charge and new renewal date; `POST /api/plan-change` with the same JSON applies it; `POST` `{ "action": "cancel_scheduled" }` cancels a scheduled downgrade. Session cookie required.
+- Upgrades: full new price now, billing period restarts today, `proration_behavior: none`, `billing_cycle_anchor: now`, `payment_behavior: pending_if_incomplete`.
+- Downgrades: subscription schedule, new plan at period end, $0 now.
+- Add-ons: item added with no proration, then one invoice at full add-on price.
+- During trial: change applies now, trial end unchanged, nothing charged.
+- Sandbox re-test: [audit/plan-change-2027-01-01T07-22-47-089Z.md](audit/plan-change-2027-01-01T07-22-47-089Z.md).

@@ -223,48 +223,49 @@ async function main() {
     }
     summary.portal_policy = 'live: plan switching off, quantity changes off, proration off, cancel at period end';
   } else {
-  if (!portal) {
-    portal = await client().billingPortal.configurations.create({
-      business_profile: {
-        headline: 'Manage your CaneOS subscription',
-        privacy_policy_url: 'https://www.os.cane.capital/privacy/',
-        terms_of_service_url: 'https://www.os.cane.capital/terms/',
-      },
-      features: {
-        customer_update: {
-          enabled: true,
-          allowed_updates: ['email', 'address', 'tax_id'],
-        },
-        invoice_history: { enabled: true },
-        payment_method_update: { enabled: true },
-        subscription_cancel: {
-          enabled: true,
-          mode: 'at_period_end',
-          proration_behavior: 'none',
-          cancellation_reason: {
-            enabled: true,
-            options: ['too_expensive', 'missing_features', 'switched_service', 'unused', 'other'],
-          },
-        },
-        subscription_update: {
-          enabled: true,
-          default_allowed_updates: ['price', 'quantity'],
-          proration_behavior: 'always_invoice',
-          products: portalProducts,
-        },
-      },
-      metadata: { caneos_portal: 'v1' },
-    });
-  }
-  // Apply to both new and existing configurations. This setting uses a newer Stripe API version.
-  await portalClient.billingPortal.configurations.update(portal.id, {
+  // SANDBOX portal matches the live policy above (Playbook audit blocker, Jan 1 2027):
+  // proration OFF; plan switching OFF and quantity changes OFF, because the portal API cannot
+  // limit switches to downgrades only. Upgrades, downgrades and seat/add-on changes go through
+  // POST /api/plan-change. The portal keeps payment methods, invoices and cancel at period end.
+  const testPortal = {
+    business_profile: {
+      headline: 'Manage your CaneOS plan',
+      privacy_policy_url: 'https://www.os.cane.capital/privacy/',
+      terms_of_service_url: 'https://www.os.cane.capital/terms/',
+    },
+    default_return_url: 'https://www.os.cane.capital/account/',
     features: {
+      customer_update: {
+        enabled: true,
+        allowed_updates: ['name', 'address', 'tax_id'],
+      },
+      invoice_history: { enabled: true },
+      payment_method_update: { enabled: true },
+      subscription_cancel: {
+        enabled: true,
+        mode: 'at_period_end',
+        proration_behavior: 'none',
+        cancellation_reason: {
+          enabled: true,
+          options: ['too_expensive', 'missing_features', 'switched_service', 'unused', 'other'],
+        },
+      },
       subscription_update: {
-        proration_behavior: 'always_invoice',
-        schedule_at_period_end: { conditions: [{ type: 'decreasing_item_amount' }] },
+        enabled: false,
+        default_allowed_updates: [],
+        proration_behavior: 'none',
       },
     },
-  });
+    metadata: { caneos_portal: 'v1', caneos_portal_policy: 'no_plan_switching_v2' },
+  };
+  if (!portal) {
+    portal = await portalClient.billingPortal.configurations.create(testPortal);
+    summary.portal_created = true;
+  } else {
+    portal = await portalClient.billingPortal.configurations.update(portal.id, testPortal);
+    summary.portal_created = false;
+  }
+  summary.portal_policy = 'test: plan switching off, quantity changes off, proration off, cancel at period end';
   }
   summary.portal_configuration_id = portal.id;
 

@@ -33,7 +33,7 @@ export default async function handler(req) {
   }
   if (country && !ALLOWED_COUNTRIES.includes(country)) {
     return jsonResponse(req, 400, {
-      error: 'CaneOS is currently available in the US, Canada, the UK, Australia, and New Zealand.',
+      error: 'CaneOS is currently available in the United States, Canada, Australia and New Zealand, with the United Kingdom coming soon.',
       allowed_countries: ALLOWED_COUNTRIES,
     });
   }
@@ -98,7 +98,7 @@ export default async function handler(req) {
       },
       custom_text: {
         terms_of_service_acceptance: {
-          message: 'I am 18+ in the US, CA, UK, AU, or NZ, and I agree to the [Terms of Service](https://www.os.cane.capital/terms/) and [Refund Policy](https://www.os.cane.capital/refund/), including automatic renewal after my 14-day free trial unless I cancel online before the trial ends.',
+          message: 'I am 18+ in the United States, Canada, Australia and New Zealand, with the United Kingdom coming soon, and I agree to the [Terms of Service](https://www.os.cane.capital/terms/) and [Refund Policy](https://www.os.cane.capital/refund/), including automatic renewal after my 14-day free trial unless I cancel online before the trial ends.',
         },
         submit: {
           message: '14-day free trial (core version). Card required up front; auto-renews at your plan rate in USD plus applicable VAT/GST unless canceled online with one click.',

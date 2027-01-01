@@ -1,0 +1,54 @@
+{
+ "scope": "Stripe sandbox acct_1UszNVFVUzmO5W2H only; PURCHASE_LIVE=false",
+ "base_commit": "895198a",
+ "cases": {
+  "individual_to_entrepreneur_monthly": {
+   "result": "PASS",
+   "invoice": "in_1Ut079FVUzmO5W2HNrlyVKtX",
+   "amount_paid": 9900,
+   "credit_lines": 0,
+   "period_restarted": "2027-01-01"
+  },
+  "family_to_entrepreneur_monthly": {
+   "result": "PASS",
+   "preview_amount_due": 9900,
+   "invoice": "in_1Ut07HFVUzmO5W2HfCm3auek",
+   "amount_paid": 9900
+  },
+  "downgrade_entrepreneur_to_individual": {
+   "result": "PASS",
+   "schedule": "sub_sched_1Ut07NFVUzmO5W2HhhohCg5S",
+   "charged_now": 0,
+   "effective": "period end Feb 1, 2027"
+  },
+  "add_family_addon": {
+   "result": "PASS",
+   "invoice": "in_1Ut07TFVUzmO5W2H5GpjX224",
+   "amount_paid": 2900
+  },
+  "declined_upgrade": {
+   "result": "PASS",
+   "card": "pm_card_chargeCustomerFail (pm_card_chargeDeclined is declined at attach)",
+   "invoice": "in_1Ut07yFVUzmO5W2HwjcjIYCV",
+   "invoice_status": "void",
+   "plan_after": "individual monthly"
+  },
+  "trial_change": {
+   "result": "PASS",
+   "charged": 0,
+   "trial_end_unchanged": true
+  },
+  "portal_no_upgrade_options": {
+   "result": "PASS",
+   "portal": "bpc_1UszVSFVUzmO5W2HU4H9n6vd"
+  }
+ },
+ "probe_customer_deleted": "cus_VupWpQXU0Wo5EZ",
+ "unit_tests": {
+  "pass": 47,
+  "fail": 0
+ },
+ "e2e_checklist": "audit/e2e-2027-01-01T07-21-39-662Z.json",
+ "prelaunch": "PASS",
+ "pre_deploy_gate": "FAIL 35 pre-existing defects"
+}
