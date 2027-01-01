@@ -61,6 +61,25 @@ for (const route of ['/', '/pricing/', '/account/', '/help/']) {
   });
 }
 
+await check('homepage shows video still and no video', async () => {
+  const r = await request(SITE + '/?monitor=' + Date.now(), { cache: 'no-store' });
+  const html = await r.text();
+  ensure(r.status === 200, 'HTTP ' + r.status);
+  ensure(!/<video\b/i.test(html), 'homepage contains a video element');
+  ensure(!/caneos-explainer-final-|<video\b|"@type"\s*:\s*"VideoObject"/i.test(html), 'homepage still references the removed video');
+  const section = html.match(/<section\b[^>]*id="video"[^>]*>([\s\S]*?)<\/section>/i);
+  ensure(section, 'homepage video section missing');
+  const body = section[1];
+  ensure(/<h2\b[^>]*>\s*Learning CaneOS in 45 Seconds\s*<\/h2>/i.test(body), 'video section heading is incorrect');
+  ensure(/<img\b[^>]*src="\/caneos-video-poster\.webp"/i.test(body), 'video still image missing');
+  ensure(/<figcaption\b[^>]*>\s*Video coming soon\s*<\/figcaption>/i.test(body), 'Video coming soon label missing');
+  const image = await request(SITE + '/caneos-video-poster.webp');
+  ensure(image.status === 200, 'video still HTTP ' + image.status);
+  ensure((image.headers.get('content-type') || '').startsWith('image/webp'), 'video still is not WebP');
+  ensure((await image.arrayBuffer()).byteLength > 0, 'video still is empty');
+  return 'still image and Video coming soon label; no video element';
+});
+
 await check('API health is live', async () => {
   const r = await json(API + '/health');
   ensure(r.status === 200 && r.body?.ok === true, 'health HTTP ' + r.status);

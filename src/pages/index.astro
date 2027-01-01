@@ -75,43 +75,9 @@ const orgSchema = {
     <div class="container">
       <h2>Learning CaneOS in 45 Seconds</h2>
       <figure class="video-slot">
-        <video
-          id="caneos-explainer"
-          controls
-          playsinline
-          preload="metadata"
-          poster={B + 'caneos-explainer-final-poster-16x9.jpg'}
-          width="1920"
-          height="1080"
-          aria-label="Learning CaneOS in 45 Seconds"
-          data-desktop={B + 'caneos-explainer-final-16x9.mp4'}
-          data-mobile={B + 'caneos-explainer-final-9x16.mp4'}
-          data-mobile-poster={B + 'caneos-explainer-final-poster-9x16.jpg'}
-        >
-          <a href={B + 'caneos-explainer-final-16x9.mp4'}>Watch the CaneOS explainer video</a>
-        </video>
+        <img src={B + 'caneos-video-poster.webp'} width="1280" height="720" alt="Illustrated CaneOS spokesman in a pink shirt and cream pants" />
+        <figcaption>Video coming soon</figcaption>
       </figure>
-      <noscript><p><a href={B + 'caneos-explainer-final-16x9.mp4'}>Watch the CaneOS explainer video</a></p></noscript>
-<script is:inline>
-  (function () {
-    var v = document.getElementById('caneos-explainer');
-    if (!v) return;
-    var mobile = window.matchMedia('(max-width: 760px)');
-    var desktopPoster = v.getAttribute('poster');
-    function select() {
-      var useMobile = mobile.matches;
-      var next = v.getAttribute(useMobile ? 'data-mobile' : 'data-desktop');
-      if (v.getAttribute('src') === next) return;
-      v.poster = useMobile ? v.getAttribute('data-mobile-poster') : desktopPoster;
-      v.src = next;
-      v.load();
-    }
-    select();
-    mobile.addEventListener('change', function () {
-      if (v.paused && v.currentTime === 0) select();
-    });
-  })();
-</script>
     </div>
   </section>
 
