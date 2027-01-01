@@ -17,6 +17,62 @@ Content-Type: application/json
 
 `key_sha256` is the SHA-256 of the UTF-8 subscriber key, encoded as exactly 64 lowercase hexadecimal characters. Send only the hash, never the raw key.
 
+## Alternative: Ed25519 signed requests
+
+The endpoint accepts either a valid Bearer secret or a valid Ed25519 signature. A valid signature is sufficient on its own.
+
+- `X-CaneOS-Timestamp`: current Unix time in whole seconds, as decimal digits (for example `String(Math.floor(Date.now() / 1000))`). The request is rejected if the absolute difference from server time is more than 300 seconds.
+- `X-CaneOS-Request-Signature`: standard base64 encoding of the 64-byte Ed25519 signature over the UTF-8 timestamp, a literal period (`.`), and the exact raw request body bytes: `"<ts>.<raw request body>"`. Send exactly the bytes that were signed; do not parse and re-serialize the JSON between signing and sending.
+
+Set the Netlify environment variable `CANEOS_UPDATE_PUBLIC_KEY` to the update server's **public** key and redeploy. Accepted formats:
+
+- Raw 32-byte Ed25519 key as standard base64, base64url, or hexadecimal.
+- PEM-encoded SPKI public key (`-----BEGIN PUBLIC KEY-----`), including PEM with escaped newline characters (`\n`).
+- SPKI DER encoded as base64, base64url, or hexadecimal.
+
+Base64 and base64url public keys may be padded or unpadded. Surrounding whitespace and one pair of surrounding quotes are ignored. If the variable is unset, empty, invalid, or not an Ed25519 public key, signed-request authentication is disabled and Bearer authentication still works.
+
+Authentication failures return HTTP 401 with `{"error":"Unauthorized"}` and the same `WWW-Authenticate: Bearer` header for both methods. Failed signed requests count toward the same failed-authentication rate limit. Within the timestamp window, an identical signed request may be repeated; the caller should create a new signature for each request.
+
+```js
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+
+const privateKey = crypto.createPrivateKey(fs.readFileSync('/path/to/update-server-ed25519.pem'));
+const body = JSON.stringify({ key_sha256: '0'.repeat(64) });
+const ts = String(Math.floor(Date.now() / 1000));
+const signature = crypto.sign(
+  null,
+  Buffer.concat([Buffer.from(ts + '.', 'utf8'), Buffer.from(body, 'utf8')]),
+  privateKey,
+).toString('base64');
+
+const response = await fetch('https://timely-manatee-135d41.netlify.app/api/key/verify', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'X-CaneOS-Timestamp': ts,
+    'X-CaneOS-Request-Signature': signature,
+  },
+  body,
+});
+console.log(response.status, await response.json());
+```
+
+Keep the private key on the update server. Never send it to this endpoint.
+
+### Replacing the public key
+
+```bash
+npx --offline --yes netlify-cli env:set CANEOS_UPDATE_PUBLIC_KEY '<REAL_PUBLIC_KEY>' \
+  --site 9ce445b2-2a6c-4a4c-bb4c-06618d03d119 --force
+npx --offline --yes netlify-cli deploy --prod --site 9ce445b2-2a6c-4a4c-bb4c-06618d03d119 \
+  --dir netlify-publish --functions netlify/functions --skip-functions-cache \
+  --message "Replace CaneOS update server public key"
+```
+
+Run the pre-deploy checks before redeploying. Replacing the public key and redeploying revokes the previous key.
+
 ## Example
 
 ```bash
@@ -59,7 +115,7 @@ Unknown hash, including a key replaced by rotation:
 |---|---|
 | 200 | Lookup completed; use `valid` to decide access |
 | 400 | Invalid JSON or malformed `key_sha256` |
-| 401 | Missing or incorrect bearer secret |
+| 401 | Missing or incorrect bearer secret or request signature |
 | 405 | Method other than POST |
 | 429 | Rate limited; see `Retry-After` |
 | 503 | Storage unavailable; do not treat the key as verified |

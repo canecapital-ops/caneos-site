@@ -42,7 +42,7 @@ Use this checklist when Alan approves flipping CaneOS from waitlist to live self
    - `STRIPE_WEBHOOK_SECRET=whsec_...` (live endpoint secret)
    - `STRIPE_PORTAL_CONFIGURATION_ID=bpc_...` (live portal config id)
    - keep `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM=CaneOS <hello@os.cane.capital>` and `EMAIL_REPLY_TO=support@cane.capital`
-   - Confirm `CANEOS_KEY_VERIFY_SECRET` matches the secret on Playbook's live update server, and confirm `CANEOS_UPDATE_BASE`. Ensure `CANEOS_LEGACY_PUSH_ENABLED` is unset or `false`.
+   - Confirm `CANEOS_KEY_VERIFY_SECRET` matches the secret on Playbook's live update server, and confirm `CANEOS_UPDATE_BASE`. Ensure `CANEOS_LEGACY_PUSH_ENABLED` is unset or `false`. Replace the temporary test `CANEOS_UPDATE_PUBLIC_KEY` with Playbook's real update-server public key (or remove it to disable signed requests) and redeploy; see [docs/key-verify.md](docs/key-verify.md).
 5. Remove the two generated test key records and the temporary Resend test subscriber for alanknit@cane.capital (all marked `test_seed: true`) and any sandbox subscriber and key records from Netlify Blobs before accepting live purchases. Sandbox and live currently share the same site-wide stores. Leave the legacy outbox disabled.
 
 ## Step 3 — Flip the Site Switch in One Commit

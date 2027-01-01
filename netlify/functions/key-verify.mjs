@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { getJSON } from '../lib/store.mjs';
+import { parseUpdatePublicKey, verifyRequestSignature } from '../lib/request-signature.mjs';
 
 const HASH_RE = /^[0-9a-f]{64}$/;
 
@@ -56,6 +57,29 @@ function tooMany(retry) {
   return respond(429, { error: 'Too many requests' }, { 'Retry-After': String(retry) });
 }
 
+// Bound unauthenticated body reads. Normal verification bodies are under 4,096 characters.
+async function readSignedBody(req) {
+  if (!req.body) return Buffer.alloc(0);
+  const reader = req.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 65536) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(Buffer.from(value));
+    }
+    return Buffer.concat(chunks);
+  } catch {
+    return null;
+  }
+}
+
 export default async function handler(req, context) {
   if (req.method !== 'POST') return respond(405, { error: 'Method not allowed' }, { Allow: 'POST' });
 
@@ -64,7 +88,20 @@ export default async function handler(req, context) {
   const auth = req.headers.get('authorization') || '';
   const a = crypto.createHash('sha256').update(auth).digest();
   const b = crypto.createHash('sha256').update('Bearer ' + secret).digest();
-  const ok = crypto.timingSafeEqual(a, b) && Boolean(secret);
+  const bearerOk = crypto.timingSafeEqual(a, b) && Boolean(secret);
+  let ok = bearerOk;
+  let signedBody = null;
+  if (!ok && process.env.CANEOS_UPDATE_PUBLIC_KEY) {
+    const timestamp = req.headers.get('x-caneos-timestamp');
+    const signature = req.headers.get('x-caneos-request-signature');
+    if (timestamp && signature) {
+      const publicKey = parseUpdatePublicKey(process.env.CANEOS_UPDATE_PUBLIC_KEY);
+      if (publicKey) {
+        signedBody = await readSignedBody(req);
+        if (signedBody !== null) ok = verifyRequestSignature(publicKey, timestamp, signature, signedBody);
+      }
+    }
+  }
   if (!ok) {
     const retry = limited('bad:' + ip, 30);
     if (retry) return tooMany(retry);
@@ -75,7 +112,7 @@ export default async function handler(req, context) {
 
   let body;
   try {
-    const raw = await req.text();
+    const raw = bearerOk ? await req.text() : new TextDecoder('utf-8').decode(signedBody);
     if (raw.length > 4096) return respond(400, { error: 'Invalid request body' });
     body = JSON.parse(raw);
   } catch {
