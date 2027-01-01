@@ -152,30 +152,30 @@ const orgSchema = {
       <p class="eyebrow">Planned launch tiers &middot; Waitlist open</p>
       <h2>Plans for one adult, a family, a founder, or a leadership team</h2>
       <p style="max-width:68ch;">
-        Higher plans include all features of lower plans. Each plan also has its own number of seats. All four plans will be self-serve online with no sales calls.
+        Higher plans include all features of lower plans. Each plan also has its own number of seats. All four plans will be self-serve online with no sales calls. Save with annual billing.
       </p>
       <div class="grid-4" style="margin-top:24px;">
         <div class="card">
           <h3 class="card-title">CaneOS Individual</h3>
-          <p class="tabular" style="font-size:1.25rem;font-weight:800;color:#0f172a;margin-bottom:4px;">$29/mo <span style="font-size:0.875rem;font-weight:500;color:#475569;">or $299/yr</span></p>
+          <p class="tabular" style="font-size:1.25rem;font-weight:800;color:#0f172a;margin-bottom:4px;">$29/mo <span style="font-size:0.875rem;font-weight:500;color:#475569;">or $299/yr (save $49/yr)</span></p>
           <p style="font-size:0.875rem;font-weight:600;color:#004c99;margin-bottom:8px;">1 adult</p>
           <p style="font-size:0.875rem;">Six personal bots, founder rules, skills, setup guides, safety rules, and monthly updates.</p>
         </div>
         <div class="card">
           <h3 class="card-title">CaneOS Family</h3>
-          <p class="tabular" style="font-size:1.25rem;font-weight:800;color:#0f172a;margin-bottom:4px;">$49/mo <span style="font-size:0.875rem;font-weight:500;color:#475569;">or $499/yr</span></p>
+          <p class="tabular" style="font-size:1.25rem;font-weight:800;color:#0f172a;margin-bottom:4px;">$49/mo <span style="font-size:0.875rem;font-weight:500;color:#475569;">or $499/yr (save $89/yr)</span></p>
           <p style="font-size:0.875rem;font-weight:600;color:#004c99;margin-bottom:8px;">Up to 6 adults</p>
           <p style="font-size:0.875rem;">Everything in Individual, plus personal bots for each adult and family coordination tools.</p>
         </div>
         <div class="card">
           <h3 class="card-title">CaneOS Entrepreneur</h3>
-          <p class="tabular" style="font-size:1.25rem;font-weight:800;color:#0f172a;margin-bottom:4px;">$99/mo <span style="font-size:0.875rem;font-weight:500;color:#475569;">or $999/yr</span></p>
+          <p class="tabular" style="font-size:1.25rem;font-weight:800;color:#0f172a;margin-bottom:4px;">$99/mo <span style="font-size:0.875rem;font-weight:500;color:#475569;">or $999/yr (save $189/yr)</span></p>
           <p style="font-size:0.875rem;font-weight:600;color:#004c99;margin-bottom:8px;">1 founder (personal + business)</p>
           <p style="font-size:0.875rem;">Everything in Family, plus all 11 business functions, both board kits, CCDN calculator links, and the Funding Sources Directory.</p>
         </div>
         <div class="card">
           <h3 class="card-title">CaneOS Executive</h3>
-          <p class="tabular" style="font-size:1.25rem;font-weight:800;color:#0f172a;margin-bottom:4px;">$999/mo <span style="font-size:0.875rem;font-weight:500;color:#475569;">or $9,999/yr</span></p>
+          <p class="tabular" style="font-size:1.25rem;font-weight:800;color:#0f172a;margin-bottom:4px;">$999/mo <span style="font-size:0.875rem;font-weight:500;color:#475569;">or $9,999/yr (save $1,989/yr)</span></p>
           <p style="font-size:0.875rem;font-weight:600;color:#004c99;margin-bottom:8px;">Up to 10 seats</p>
           <p style="font-size:0.875rem;">Everything in Entrepreneur for each seat, company-wide rules, role setups, and a quarterly briefing from Alan S. Knitowski.</p>
         </div>
@@ -252,6 +252,18 @@ const orgSchema = {
     </div>
   </section>
 
+  <section class="section founder-quote-section" id="founders-quote" aria-label="From Alan S. Knitowski">
+    <div class="container">
+      <figure class="founder-quote">
+        <blockquote>
+          <p>You have dreams and ideas. CaneOS helps you turn them into an AI-first reality, quickly.</p>
+        </blockquote>
+        <figcaption>Alan S. Knitowski</figcaption>
+        <a class="founder-quote-link" href={B + 'about/#founders-note'}>Read Alan's note →</a>
+      </figure>
+    </div>
+  </section>
+
   <section class="section section-subtle" id="about">
     <div class="container about-grid">
       <img class="about-photo about-photo-small" src={B + 'alan-knitowski-profile.webp'} width="112" height="112" alt="Alan S. Knitowski" />
@@ -266,3 +278,44 @@ const orgSchema = {
 
   <NewsletterStrip sourcePage="/" />
 </BaseLayout>
+<style>
+  .founder-quote {
+    margin: 0;
+    padding: 32px;
+    background: #f4f8fc;
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid #0066cc;
+    border-radius: 4px;
+  }
+  .founder-quote blockquote {
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0;
+  }
+  .founder-quote blockquote p {
+    margin: 0;
+    max-width: 32ch;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+  }
+  .founder-quote figcaption {
+    color: #334155;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .founder-quote-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #004c99;
+    font-weight: 600;
+  }
+  @media (max-width: 760px) {
+    .founder-quote { padding: 24px 20px; }
+    .founder-quote blockquote p { font-size: 1.5rem; }
+  }
+</style>
