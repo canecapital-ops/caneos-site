@@ -83,3 +83,14 @@ Porkbun DNS records for Resend on cane.capital (preserve these existing records)
 - Live Stripe Tax active: head office Austin, TX, US 78703; default tax behavior exclusive; 0 registrations (UK VAT still needs Alan).
 - Netlify env is still TEST. PURCHASE_LIVE is still false.
 - Stage 2 (not run): `node scripts/go-live-flip.mjs --dry-run` lists the Blob cleanup. `CANEOS_CONFIRM_GO_LIVE=1 node scripts/go-live-flip.mjs --execute` runs the full flip and smoke check. Rollback: `CANEOS_CONFIRM_GO_LIVE=1 scripts/go-live-rollback.sh` (add `--restore-blobs` to restore removed Blob records). Test env backup for rollback: `/home/box/shared/secrets/caneos-netlify-test-env-backup.json` (mode 600).
+
+## Grok Bot referral — no paid ads
+
+Alan requested the disclosed Grok Bot referral on Jan 1, 2027 (1:23 AM CT).
+No paid ads may point to these CaneOS pages while they carry the referral:
+
+- https://www.os.cane.capital/
+- https://www.os.cane.capital/help/
+- https://www.os.cane.capital/account/
+
+The install email also carries the referral. Each placement includes: "We earn a credit if you sign up through this link."

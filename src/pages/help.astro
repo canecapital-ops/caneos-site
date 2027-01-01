@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NewsletterStrip from '../components/NewsletterStrip.astro';
+import InstallPaths from '../components/InstallPaths.astro';
 
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
@@ -23,7 +24,10 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   </section>
 
   <section class="section">
-    <div class="container prose">
+    <div class="container">
+      <InstallPaths />
+    </div>
+    <div class="container prose" style="padding-top:16px;">
       <h2>Getting started</h2>
       <div class="faq-item">
         <h3>I'm new to AI. Can I use CaneOS?</h3>

@@ -122,6 +122,15 @@ export async function sendSetupEmail({ to, tier, access, subscriberKey, accountU
     'Your subscriber key (save this now — it is shown once here and once on your account page):',
     subscriberKey,
     '',
+    'Already have Grok Bot?',
+    'Your CaneOS trial or subscription is ready. Install CaneOS with your subscriber key using the steps below.',
+    '',
+    'New to Grok Bot?',
+    'Step 1: Get Grok Bot and sign in: https://grok.com/refer/bot?code=TEPPBZZ7KFBX',
+    'We earn a credit if you sign up through this link.',
+    'Step 2: Start your CaneOS free trial. You can skip this step because you already checked out.',
+    'Step 3: Install CaneOS with your key using the steps below.',
+    '',
     'How to install CaneOS in Grok Bot:',
     '1. Open Grok Bot and add your subscriber key to your Vault as an environment secret (never paste it into a skill file).',
     '2. Install the CaneOS stub skills once. Your local safety guardrails stay locked on your side.',
@@ -145,6 +154,18 @@ export async function sendSetupEmail({ to, tier, access, subscriberKey, accountU
     <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:4px;padding:16px;margin:0 0 20px;">
       <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#334155;">Subscriber key (shown once &mdash; save in your Grok Bot Vault):</p>
       <code style="display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;color:#0F172A;word-break:break-all;">${escapeHtml(subscriberKey)}</code>
+    </div>
+    <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:4px;padding:16px;margin:0 0 12px;">
+      <h2 style="margin:0 0 8px;font-size:16px;color:#0F172A;">Already have Grok Bot?</h2>
+      <p style="margin:0;font-size:14px;line-height:1.6;color:#334155;">Your CaneOS trial or subscription is ready. Install CaneOS with your subscriber key using the steps below.</p>
+    </div>
+    <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:4px;padding:16px;margin:0 0 20px;">
+      <h2 style="margin:0 0 8px;font-size:16px;color:#0F172A;">New to Grok Bot?</h2>
+      <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#334155;"><strong>Step 1:</strong> Get Grok Bot and sign in.</p>
+      <p style="margin:0 0 4px;"><a href="https://grok.com/refer/bot?code=TEPPBZZ7KFBX" target="_blank" rel="sponsored nofollow noopener" style="display:inline-block;background:#FFFFFF;color:#004C99;border:1px solid #0066CC;text-decoration:none;font-weight:600;font-size:14px;line-height:20px;padding:12px 20px;border-radius:4px;">Get Grok Bot</a></p>
+      <p style="margin:0 0 12px;font-size:12px;line-height:1.6;color:#334155;">We earn a credit if you sign up through this link.</p>
+      <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#334155;"><strong>Step 2:</strong> Start your CaneOS free trial. You can skip this step because you already checked out.</p>
+      <p style="margin:0;font-size:14px;line-height:1.6;color:#334155;"><strong>Step 3:</strong> Install CaneOS with your key using the steps below.</p>
     </div>
     <h2 style="margin:0 0 8px;font-size:16px;color:#0F172A;">Install in Grok Bot</h2>
     <ol style="margin:0 0 20px;padding-left:20px;font-size:14px;line-height:1.6;color:#334155;">
