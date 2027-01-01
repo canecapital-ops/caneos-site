@@ -113,7 +113,7 @@ export function renderBillingEmail({ kind, planName, date, amount, currency, int
     ...rows.map(([k, v]) => k + ': ' + v), '',
     ...paragraphs.flatMap(p => [p, '']),
     cta + ': ' + url,
-    ...(url !== ACCOUNT ? ['Manage or cancel your plan: ' + ACCOUNT] : []),
+    ...(url !== ACCOUNT ? ['Manage or Cancel Your Plan: ' + ACCOUNT] : []),
     '',
     'Terms of Service: https://www.os.cane.capital/terms/',
     'Support: support@cane.capital',
@@ -132,7 +132,7 @@ ${rows.map(([k,v]) => `<tr><td style="padding:12px;border-bottom:1px solid #E2E8
 </table>
 ${paragraphs.map(p => `<p style="margin:0 0 16px;font-size:15px;line-height:24px;color:#334155;">${escapeHtml(p)}</p>`).join('')}
 <p style="margin:24px 0;"><a href="${escapeHtml(url)}" style="display:inline-block;background:#0066CC;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;line-height:20px;padding:12px 20px;border-radius:4px;">${escapeHtml(cta)}</a></p>
-${url !== ACCOUNT ? `<p style="margin:0 0 16px;font-size:14px;line-height:20px;"><a href="${ACCOUNT}" style="color:#0066CC;">Manage or cancel your plan</a></p>` : ''}
+${url !== ACCOUNT ? `<p style="margin:0 0 16px;font-size:14px;line-height:20px;"><a href="${ACCOUNT}" style="color:#0066CC;">Manage or Cancel Your Plan</a></p>` : ''}
 <div style="border-top:1px solid #0F172A;padding-top:16px;margin-top:24px;font-size:12px;line-height:20px;color:#334155;">
 <a href="https://www.os.cane.capital/terms/" style="color:#0066CC;">Terms of Service</a> &middot; Support: <a href="mailto:support@cane.capital" style="color:#0066CC;">support@cane.capital</a><br>
 Cane Capital LLC &mdash; www.os.cane.capital

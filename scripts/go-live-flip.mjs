@@ -268,8 +268,8 @@ function setPurchaseLive(on) {
   fs.writeFileSync(p, s);
   const nav = path.join(ROOT, 'src/layouts/BaseLayout.astro');
   let n = fs.readFileSync(nav, 'utf8');
-  n = n.replace("{PURCHASE_LIVE ? 'Start free trial' : 'Join waitlist'}", "{PURCHASE_LIVE ? 'Start your free trial' : 'Join waitlist'}");
-  if (!on) n = n.replace("{PURCHASE_LIVE ? 'Start your free trial' : 'Join waitlist'}", "{PURCHASE_LIVE ? 'Start free trial' : 'Join waitlist'}");
+  n = n.replace("{PURCHASE_LIVE ? 'Start free trial' : 'Join waitlist'}", "{PURCHASE_LIVE ? 'Start Your Free Trial' : 'Join waitlist'}");
+  if (!on) n = n.replace("{PURCHASE_LIVE ? 'Start Your Free Trial' : 'Join waitlist'}", "{PURCHASE_LIVE ? 'Start free trial' : 'Join waitlist'}");
   fs.writeFileSync(nav, n);
 }
 
@@ -335,7 +335,7 @@ async function smoke() {
   for (const u of [SITE + '/', SITE + '/pricing/', SITE + '/account/']) {
     const r = await fetch(u, { redirect: 'follow' });
     const html = await r.text();
-    rec('page loads ' + u, r.status === 200, 'HTTP ' + r.status + (u.endsWith('pricing/') ? (html.includes('Start your free trial') ? ', shows "Start your free trial"' : ', "Start your free trial" NOT found') : ''));
+    rec('page loads ' + u, r.status === 200, 'HTTP ' + r.status + (u.endsWith('pricing/') ? (html.includes('Start Your Free Trial') ? ', shows "Start Your Free Trial"' : ', "Start Your Free Trial" NOT found') : ''));
   }
   const h = await fetch(API + '/health');
   const hj = await h.json().catch(() => ({}));

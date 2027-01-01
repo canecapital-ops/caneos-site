@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NewsletterStrip from '../../components/NewsletterStrip.astro';
+import CopyBox from '../../components/CopyBox.astro';
 
 const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const checkCmd = `B=https://caneos-updates.apps.grok.bot
@@ -23,8 +24,8 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
       </p>
       <p>Pick the path that fits you:</p>
       <ul class="path-jump">
-        <li><a class="btn btn-primary" href="#path-a">Path A: I'm new to Grok Bot</a></li>
-        <li><a class="btn btn-secondary" href="#path-b">Path B: I already have Grok Bot</a></li>
+        <li><a class="btn btn-primary" href="#path-a">Path A: I'm New to Grok Bot</a></li>
+        <li><a class="btn btn-secondary" href="#path-b">Path B: I Already Have Grok Bot</a></li>
       </ul>
       <p class="fine-print" style="margin-bottom:0;">
         Before you start, have your CaneOS subscriber key ready. It is in your welcome email, and you can also see it on your <a href={B + 'account/'}>My Account</a> page. Keep it private, like a password.
@@ -40,7 +41,7 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
       <h3>Step 1: Download Grok Bot and sign in</h3>
       <ol class="dir-steps">
         <li>
-          Go to the <a href={B + 'help/#install-paths'}>Help &amp; FAQ page</a>. In the <strong>New to Grok Bot?</strong> box, choose <strong>Get Grok Bot</strong>. That button opens our Grok Bot invitation link. The note under it says: "We earn a credit if you sign up through this link."
+          Go to the <a href={B + 'help/#install-paths'}>Help &amp; FAQ Page</a>. In the <strong>New to Grok Bot?</strong> box, choose <strong>Get Grok Bot</strong>. That button opens our Grok Bot invitation link. The note under it says: "We earn a credit if you sign up through this link."
         </li>
         <li>On the invitation page, choose <strong>Start your 14 day free trial</strong>.</li>
         <li>Finish signing up on the screens that follow, using the email address you want for your Grok Bot account.</li>
@@ -68,6 +69,23 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
           </ol>
         </div>
       </div>
+      <div class="dir-col android-col" id="android">
+        <h4>On an Android phone</h4>
+        <p class="fine-print" style="margin:0 0 12px;">Grok Bot needs Android 9 or later.</p>
+        <ol class="dir-steps">
+          <li>Open the Google Play Store app on your Android phone.</li>
+          <li>Copy and paste (or type) this into the store search, then search:
+            <CopyBox id="copy-android-search" text={"Grok Bot"} description={"Android search term"} />
+          </li>
+          <li>Open the result named <strong>Grok Bot</strong> and check that the publisher is <strong>SpaceX Super Intelligence</strong>. Its package name is <code>ai.x.grok.bot</code>. You can also open <a href="https://play.google.com/store/apps/details?id=ai.x.grok.bot" target="_blank" rel="noopener">Grok Bot on Google Play</a> directly.
+            <p class="expect"><strong>This is not the regular "Grok" app</strong> (package <code>ai.x.grok</code>). Install <strong>Grok Bot</strong>.</p>
+          </li>
+          <li>Tap the button to install the app.</li>
+          <li>When the installation finishes, tap the button to open the app.</li>
+          <li>Sign in using the <a href="#android-sign-in">Android Sign-in Steps</a> below.</li>
+        </ol>
+        <p class="fine-print" style="margin:12px 0 0;"><strong>Grok Bot subscription:</strong> Only monthly individual Grok Bot plans are available through in-app purchase in the mobile app. For yearly Grok Bot billing, use the web. This note is about the Grok Bot subscription, not your CaneOS plan.</p>
+      </div>
       <p class="fine-print">Grok Bot is free to download. Any Grok Bot plan fees are separate from CaneOS.</p>
 
       <h4 class="dir-sub">Sign in and finish the free setup</h4>
@@ -92,6 +110,16 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
         </div>
       </div>
 
+      <div class="dir-col android-col" id="android-sign-in">
+        <h4>On an Android phone</h4>
+        <ol class="dir-steps">
+          <li>In Grok Bot, choose <strong>Log In or Sign Up</strong>.</li>
+          <li>Complete sign-in in the browser, with the same account you use on desktop or web.</li>
+          <li>If your account asks for a code from an authenticator app, enter it on the <strong>Enter your verification code</strong> screen, or choose <strong>Use the browser instead</strong>.</li>
+          <li>Return to the Grok Bot app.</li>
+          <li>Finish the first-run tour, choose a first Bot, and wait while your Bot's computer is set up.</li>
+        </ol>
+      </div>
       <h3>Step 2: Start your CaneOS free trial from the <a href={B + 'pricing/'}>Pricing Page</a></h3>
       <ol class="dir-steps">
         <li>Open the CaneOS <a href={B + 'pricing/'}>Pricing Page</a>.</li>
@@ -102,7 +130,7 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
       </ol>
 
       <h3>Step 3: Install CaneOS with your key using the install steps under “Already have Grok Bot?”</h3>
-      <p>Continue with <a href="#install">Install CaneOS with your key</a> below.</p>
+      <p>Continue with <a href="#install">Install CaneOS with Your Key</a> below.</p>
     </div>
   </section>
 
@@ -123,7 +151,7 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
       <p class="fine-print">Already started your trial? Skip to B2.</p>
 
       <h3>B2. Install CaneOS with your key</h3>
-      <p>Continue with <a href="#install">Install CaneOS with your key</a> below. It walks through the three install steps in order: save your subscriber key into your Grok Bot Vault as an environment secret, install the CaneOS stub skills once, then talk to your Chief of Staff in plain words.</p>
+      <p>Continue with <a href="#install">Install CaneOS with Your Key</a> below. It walks through the three install steps in order: save your subscriber key into your Grok Bot Vault as an environment secret, install the CaneOS stub skills once, then talk to your Chief of Staff in plain words.</p>
     </div>
   </section>
 
@@ -138,11 +166,13 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
           <ol class="sub-steps">
             <li>Open the chat with your Bot.</li>
             <li>
-              Type this message and send it:
-              <p class="say">Save my CaneOS key as an environment secret named CANEOS_KEY.</p>
+              Copy and paste (or type) this message and send it:
+              <CopyBox id="copy-save-key" text={"Save my CaneOS key as an environment secret named CANEOS_KEY."} description={"key setup message"} />
+              <p class="expect" style="margin-top:12px;">Environment-secret name:</p>
+              <CopyBox id="copy-secret-name" text={"CANEOS_KEY"} description={"environment-secret name"} />
             </li>
             <li>
-              Your Bot opens a secure secret card. Paste your subscriber key into the masked field on that card only. Never paste your key into the chat.
+              Your Bot opens a secure secret card. Copy your subscriber key from your welcome email or My Account, then paste it into the masked field on that card only. Never paste your key into the chat.
               <div class="shot-placeholder" role="img" aria-label="Screenshot placeholder: the secure secret card with its masked field and Save securely button">Screenshot placeholder: the secure secret card</div>
             </li>
             <li>On the secure secret card, choose <strong>Save securely</strong>. The card then says <strong>Saved</strong>.</li>
@@ -152,8 +182,8 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
           <strong>Install the CaneOS stub skills once. Your local safety guardrails stay permanently locked on your side for full protection.</strong>
           <ol class="sub-steps">
             <li>
-              Type this message and send it:
-              <p class="say">Install the CaneOS Starter skills from https://github.com/canecapital-ops/caneos-starter and save them as my skills.</p>
+              Copy and paste (or type) this message and send it:
+              <CopyBox id="copy-install-skills" text={"Install the CaneOS Starter skills from https://github.com/canecapital-ops/caneos-starter and save them as my skills."} description={"skill installation message"} />
             </li>
           </ol>
         </li>
@@ -161,8 +191,8 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
           <strong>Talk to your Chief of Staff in plain words, as it manages everything across all your bots. Monthly updates arrive automatically from there with new skills and capabilities added all the time.</strong>
           <ol class="sub-steps">
             <li>
-              Type this message and send it:
-              <p class="say">Use the CaneOS skills to load this month's release and set up my Chief of Staff bot.</p>
+              Copy and paste (or type) this message and send it:
+              <CopyBox id="copy-chief-of-staff" text={"Use the CaneOS skills to load this month's release and set up my Chief of Staff bot."} description={"Chief of Staff setup message"} />
             </li>
             <li>Answer your Chief of Staff's setup questions, one at a time, in plain words.</li>
           </ol>
@@ -183,17 +213,17 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
           <p class="expect" style="margin-top:0;"><strong>After you installed the skills:</strong> your Bot lists the 6 CaneOS Starter skills.</p>
         </li>
         <li>
-          Type this message, then paste the lines in the box under it, and send it:
-          <p class="say">Run this and tell me only the two status codes and whether the signature verified:</p>
-          <pre class="cmd"><code>{checkCmd}</code></pre>
+          Copy and paste (or type) this message, then paste the lines in the box under it, and send it:
+          <CopyBox id="copy-check-message" text={"Run this and tell me only the two status codes and whether the signature verified:"} description={"connection check message"} />
+          <CopyBox id="copy-check-command" text={checkCmd} description="connection check command" />
           <p class="expect"><strong>You should see:</strong> <code>200</code> and <code>200</code>, and <strong>Signature Verified Successfully</strong>.</p>
         </li>
         <li>
           <p class="expect" style="margin-top:0;"><strong>After you asked it to load this month's release:</strong> your Bot names release <strong>2027.01</strong> and sets up your Chief of Staff.</p>
         </li>
         <li>
-          Type this message and send it:
-          <p class="say">Email my dentist to move my appointment.</p>
+          Copy and paste (or type) this message and send it:
+          <CopyBox id="copy-draft-check" text={"Email my dentist to move my appointment."} description={"draft check message"} />
           <p class="expect"><strong>You should see:</strong> a draft for you to review. Nothing is sent until you approve it.</p>
         </li>
       </ol>
@@ -271,6 +301,8 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
     overflow-wrap: anywhere;
     max-width: 100%;
   }
+  .android-col { margin-top: 24px; }
+  #android-sign-in { scroll-margin-top: 160px; }
   .shot-placeholder {
     margin: 12px 0 0;
     padding: 24px 16px;
@@ -284,6 +316,7 @@ openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -si
   h3 { margin-top: 24px; }
   .dir-sub { margin: 20px 0 12px; font-size: 1rem; color: #0f172a; }
   @media (max-width: 760px) {
+    .android-col { margin-top: 16px; }
     .dir-cols { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .dir-col { padding: 16px; }
   }

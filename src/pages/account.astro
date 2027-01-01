@@ -45,7 +45,7 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
               placeholder="you@example.com"
             />
           </div>
-          <button type="submit" class="btn btn-primary" id="magic-link-btn">Email sign-in link</button>
+          <button type="submit" class="btn btn-primary" id="magic-link-btn">Email Sign-in Link</button>
           <p class="form-msg" id="magic-link-msg" role="status" aria-live="polite"></p>
         </form>
         <p class="fine-print" style="margin-top:16px;">
@@ -73,8 +73,8 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
               <dd id="acct-addons-val" style="margin:0;color:#0f172a;">None</dd>
             </dl>
             <div style="display:flex;flex-wrap:wrap;gap:12px;">
-              <button type="button" class="btn btn-primary" id="manage-billing-btn">Manage billing</button>
-              <button type="button" class="btn btn-secondary" id="sign-out-btn">Sign out</button>
+              <button type="button" class="btn btn-primary" id="manage-billing-btn">Manage Billing</button>
+              <button type="button" class="btn btn-secondary" id="sign-out-btn">Sign Out</button>
             </div>
             <p class="fine-print" style="margin-top:12px;">
               Manage billing opens the Stripe Customer Portal where you can update your card, view invoices, change plans, or cancel anytime with one click.
@@ -92,9 +92,9 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
               <code id="acct-key-display" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.9rem;color:#0f172a;word-break:break-all;">cos_••••••••</code>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:10px;">
-              <button type="button" class="btn btn-primary" id="reveal-key-btn" style="display:none;">Reveal key once</button>
-              <button type="button" class="btn btn-secondary" id="copy-key-btn" style="display:none;">Copy key</button>
-              <button type="button" class="btn btn-secondary" id="rotate-key-btn">Rotate key</button>
+              <button type="button" class="btn btn-primary" id="reveal-key-btn" style="display:none;">Reveal Key Once</button>
+              <button type="button" class="btn btn-secondary" id="copy-key-btn" style="display:none;">Copy Key</button>
+              <button type="button" class="btn btn-secondary" id="rotate-key-btn">Rotate Key</button>
             </div>
             <p class="form-msg" id="key-action-msg" role="status" aria-live="polite" style="margin-top:12px;"></p>
           </article>
@@ -109,12 +109,12 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           </p>
           <div id="scheduled-change" class="notice" style="display:none;margin-bottom:16px;" role="status" aria-live="polite">
             <span id="scheduled-change-text"></span>
-            <button type="button" class="btn btn-secondary" id="cancel-scheduled-btn" style="margin-left:12px;">Cancel this change</button>
+            <button type="button" class="btn btn-secondary" id="cancel-scheduled-btn" style="margin-left:12px;">Cancel This Change</button>
           </div>
           <div id="upgrade-options" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;"></div>
           <div id="addon-options" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;"></div>
           <details id="downgrade-details" style="margin-top:16px;display:none;">
-            <summary style="cursor:pointer;font-weight:600;color:#0f172a;">Downgrade or switch to monthly billing</summary>
+            <summary style="cursor:pointer;font-weight:600;color:#0f172a;">Downgrade or Switch to Monthly Billing</summary>
             <p class="fine-print" style="margin:8px 0;">Downgrades take effect at the end of the period you paid for. Nothing is charged now. You can also cancel in Manage billing.</p>
             <div id="downgrade-options" style="display:flex;flex-wrap:wrap;gap:12px;"></div>
           </details>
@@ -129,7 +129,7 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
             <p id="plan-preview-summary" style="font-size:0.9375rem;color:#334155;margin:0 0 12px;"></p>
             <div style="display:flex;flex-wrap:wrap;gap:12px;">
               <button type="button" class="btn btn-primary" id="plan-confirm-btn">Confirm</button>
-              <button type="button" class="btn btn-secondary" id="plan-cancel-btn">Not now</button>
+              <button type="button" class="btn btn-secondary" id="plan-cancel-btn">Not Now</button>
             </div>
           </div>
           <p class="form-msg" id="plan-change-msg" role="status" aria-live="polite" style="margin-top:12px;"></p>
@@ -372,10 +372,10 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         addonBox.innerHTML = '';
         downgradeBox.innerHTML = '';
         (data.upgrades || []).forEach(function (u) {
-          upgradeBox.appendChild(optionButton('Upgrade to ' + u.plan_name.replace('CaneOS ', '') + ' (' + intervalLabel(u.interval) + ', ' + u.price_display + ')', { tier: u.tier, interval: u.interval }, false));
+          upgradeBox.appendChild(optionButton('Upgrade to ' + u.plan_name.replace('CaneOS ', '') + ' (' + titleCase(intervalLabel(u.interval)) + ', ' + u.price_display + ')', { tier: u.tier, interval: u.interval }, false));
         });
         (data.addons || []).forEach(function (a) {
-          addonBox.appendChild(optionButton('Add ' + a.name.replace('CaneOS ', '') + ' (' + a.unit_price_display + (a.interval === 'yearly' ? '/year' : '/month') + ')', { addon: a.addon, quantity: 1 }, true));
+          addonBox.appendChild(optionButton('Add ' + a.name.replace('CaneOS ', '') + ' (' + a.unit_price_display + (a.interval === 'yearly' ? '/Year' : '/Month') + ')', { addon: a.addon, quantity: 1 }, true));
         });
         const cur = data.current || {};
         const ranks = { individual: 1, family: 2, entrepreneur: 3, executive: 4 };
@@ -384,7 +384,7 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
             const lower = ranks[t] < ranks[cur.tier];
             const shorter = cur.interval === 'yearly' && i === 'monthly' && ranks[t] >= ranks[cur.tier];
             if (lower || shorter) {
-              downgradeBox.appendChild(optionButton(titleCase(t) + ' (' + intervalLabel(i) + ')', { tier: t, interval: i }, true));
+              downgradeBox.appendChild(optionButton(titleCase(t) + ' (' + titleCase(intervalLabel(i)) + ')', { tier: t, interval: i }, true));
             }
           });
         });
@@ -436,7 +436,7 @@ const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           dateVal.textContent = formatDate(data.next_renewal_date);
         }
         document.getElementById('plan-preview-summary').textContent = data.summary || '';
-        confirmBtn.textContent = data.kind === 'upgrade' ? 'Confirm and pay ' + money(data.charge_now_cents) : 'Confirm change';
+        confirmBtn.textContent = data.kind === 'upgrade' ? 'Confirm and Pay ' + money(data.charge_now_cents) : 'Confirm Change';
         previewBox.style.display = 'block';
       } catch (_err) {
         planMsg.textContent = 'Could not reach the plan change service.';

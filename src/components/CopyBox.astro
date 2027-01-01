@@ -1,0 +1,161 @@
+---
+interface Props {
+  id: string;
+  text: string;
+  description: string;
+}
+const { id, text, description } = Astro.props;
+if (/cos_(live|test)_/.test(text)) {
+  throw new Error('Subscriber keys must not be placed in a copy box.');
+}
+---
+<span class="copy-box" id={id} data-copy-box>
+  <code class="copy-text" data-copy-text>{text}</code>
+  <button type="button" class="copy-button" data-copy-button aria-label={'Copy ' + description} data-description={description}>Copy</button>
+  <span class="copy-status" role="status" aria-live="polite" aria-atomic="true" data-copy-status></span>
+</span>
+
+<script>
+  (function () {
+    if (window.caneosCopyReady) return;
+    window.caneosCopyReady = true;
+
+    function fallbackCopy(text) {
+      var area = document.createElement('textarea');
+      var previous = document.activeElement;
+      var ok = false;
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.setAttribute('aria-hidden', 'true');
+      area.tabIndex = -1;
+      area.style.position = 'fixed';
+      area.style.top = '0';
+      area.style.left = '-9999px';
+      area.style.opacity = '0';
+      area.style.fontSize = '16px';
+      document.body.appendChild(area);
+      try {
+        area.focus();
+        area.select();
+        area.setSelectionRange(0, area.value.length);
+        ok = document.execCommand('copy');
+      } catch (_err) {
+        ok = false;
+      } finally {
+        document.body.removeChild(area);
+        if (previous && previous.focus) {
+          try { previous.focus({ preventScroll: true }); } catch (_err) { previous.focus(); }
+        }
+      }
+      return ok;
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+        try {
+          return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallbackCopy(text); });
+        } catch (_err) {
+          return Promise.resolve(fallbackCopy(text));
+        }
+      }
+      return Promise.resolve(fallbackCopy(text));
+    }
+
+    document.addEventListener('click', function (event) {
+      var target = event.target;
+      var button = target && target.closest ? target.closest('[data-copy-button]') : null;
+      if (!button) return;
+      var box = button.closest('[data-copy-box]');
+      var value = box.querySelector('[data-copy-text]').textContent;
+      var status = box.querySelector('[data-copy-status]');
+      copyText(value).then(function (ok) {
+        if (button.caneosTimer) clearTimeout(button.caneosTimer);
+        var label = ok ? 'Copied' : 'Copy Failed';
+        button.textContent = label;
+        button.setAttribute('aria-label', label + ': ' + button.getAttribute('data-description'));
+        status.textContent = '';
+        status.textContent = ok ? 'Copied' : 'Copy failed. Select the text and copy it manually.';
+        button.caneosTimer = setTimeout(function () {
+          button.textContent = 'Copy';
+          button.setAttribute('aria-label', 'Copy ' + button.getAttribute('data-description'));
+          status.textContent = '';
+          button.caneosTimer = null;
+        }, 2000);
+      });
+    });
+  })();
+</script>
+
+<style is:global>
+  .copy-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 8px 0 0;
+    padding: 8px;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    color: #0f172a;
+    font-weight: 400;
+  }
+  .copy-box .copy-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 8px 4px;
+    background: transparent;
+    border: 0;
+    color: #0f172a;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    overflow-x: auto;
+    user-select: all;
+    -webkit-user-select: all;
+  }
+  .copy-box .copy-button {
+    flex: 0 0 88px;
+    width: 88px;
+    min-width: 44px;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 8px;
+    border: 1px solid #0066cc;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #004c99;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .copy-box .copy-button:hover { background: #eff6ff; }
+  .copy-box .copy-button:focus-visible {
+    outline: 3px solid #0066cc;
+    outline-offset: 2px;
+  }
+  .copy-box .copy-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  @media (max-width: 360px) {
+    .copy-box { gap: 4px; padding: 4px; }
+    .copy-box .copy-button { flex-basis: 76px; width: 76px; padding: 4px; }
+  }
+</style>

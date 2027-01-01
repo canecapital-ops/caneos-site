@@ -108,6 +108,29 @@ export async function listTestEmails(toFilter = null) {
   return out;
 }
 
+const INSTALL_COPY = [
+  { label: 'Environment-secret name:', value: 'CANEOS_KEY' },
+  { label: 'To save your key, copy and paste (or type) this message and send it. Copy your subscriber key from this welcome email or My Account and paste it only into the secure secret card:', value: 'Save my CaneOS key as an environment secret named CANEOS_KEY.' },
+  { label: 'To install the starter skills, copy and paste (or type) this message and send it:', value: 'Install the CaneOS Starter skills from https://github.com/canecapital-ops/caneos-starter and save them as my skills.' },
+  { label: 'To set up your Chief of Staff, copy and paste (or type) this message and send it:', value: "Use the CaneOS skills to load this month's release and set up my Chief of Staff bot." },
+];
+
+function assertCopySafe(value) {
+  if (/cos_(live|test)_/.test(value)) throw new Error('Subscriber keys must not be placed in a copy box.');
+}
+
+function copyBoxText(value) {
+  assertCopySafe(value);
+  const border = '----------------------------------------';
+  return [border, value, border];
+}
+
+function copyBoxHtml(item) {
+  assertCopySafe(item.value);
+  return '<p style="margin:16px 0 8px;font-size:14px;line-height:1.6;color:#334155;">' + escapeHtml(item.label) + '</p>' +
+    '<div style="margin:0 0 12px;padding:12px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:13px;line-height:1.6;color:#0F172A;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;-webkit-user-select:all;user-select:all;">' + escapeHtml(item.value) + '</div>';
+}
+
 export async function sendSetupEmail({ to, tier, access, subscriberKey, accountUrl = 'https://www.os.cane.capital/account/' }) {
   const tierLabel = tier ? tier.charAt(0).toUpperCase() + tier.slice(1) : 'CaneOS';
   const accessNote = access === 'full'
@@ -143,6 +166,9 @@ export async function sendSetupEmail({ to, tier, access, subscriberKey, accountU
     '3. Whenever a skill runs, it loads the latest signed CaneOS instructions automatically using your subscriber key and keeps a cached last-good copy.',
     '4. Talk to your Chief of Staff in plain words. Monthly updates arrive automatically.',
     '',
+    'Messages to copy and paste (or type) in Grok Bot:',
+    '',
+    ...INSTALL_COPY.flatMap(item => [item.label, '', ...copyBoxText(item.value), '']),
     'Full Directions: https://www.os.cane.capital/help/directions/',
     'Need extra help? Full Directions, menu by menu, also arrive by email when you sign up.',
     '',
@@ -179,7 +205,7 @@ export async function sendSetupEmail({ to, tier, access, subscriberKey, accountU
       <p style="margin:0 0 4px;"><a href="https://grok.com/refer/bot?code=TEPPBZZ7KFBX" target="_blank" rel="sponsored nofollow noopener" style="display:inline-block;background:#FFFFFF;color:#004C99;border:1px solid #0066CC;text-decoration:none;font-weight:600;font-size:14px;line-height:20px;padding:12px 20px;border-radius:4px;">Get Grok Bot</a></p>
       <p style="margin:0 0 12px;font-size:12px;line-height:1.6;color:#334155;">We earn a credit if you sign up through this link.</p>
       <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#334155;"><strong>Step 2:</strong> Start your CaneOS free trial from the <a href="https://www.os.cane.capital/pricing/">Pricing Page</a>.</p>
-      <p style="margin:0;font-size:14px;line-height:1.6;color:#334155;"><strong>Step 3:</strong> Install CaneOS with your key using the install steps under <a href="https://www.os.cane.capital/account/#already-have-grok-bot">"Already have Grok Bot?"</a></p>
+      <p style="margin:0;font-size:14px;line-height:1.6;color:#334155;"><strong>Step 3:</strong> Install CaneOS with your key using the install steps under <a href="https://www.os.cane.capital/account/#already-have-grok-bot">"Already Have Grok Bot?"</a></p>
     </div>
     <h2 style="margin:0 0 8px;font-size:16px;color:#0F172A;">Install in Grok Bot</h2>
     <ol style="margin:0 0 20px;padding-left:20px;font-size:14px;line-height:1.6;color:#334155;">
@@ -188,6 +214,10 @@ export async function sendSetupEmail({ to, tier, access, subscriberKey, accountU
       <li>Each skill automatically fetches the current signed content using your key and keeps a cached last-good copy.</li>
       <li>Talk to your Chief of Staff in plain words. Monthly updates arrive automatically.</li>
     </ol>
+    <div style="margin:0 0 20px;">
+      <h2 style="margin:0 0 8px;font-size:16px;color:#0F172A;">Messages to copy and paste (or type) in Grok Bot</h2>
+      ${INSTALL_COPY.map(copyBoxHtml).join('')}
+    </div>
     <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:4px;padding:16px;margin:0 0 20px;">
       <h2 style="margin:0 0 8px;font-size:16px;color:#0F172A;">Full Directions</h2>
       <p style="margin:0;font-size:14px;line-height:1.6;color:#334155;">Need extra help? <a href="https://www.os.cane.capital/help/directions/" style="color:#0066CC;">Full Directions</a>, menu by menu, also arrive by email when you sign up.</p>

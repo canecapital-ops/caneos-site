@@ -50,10 +50,10 @@ for (const route of ['/', '/pricing/', '/account/', '/help/']) {
     const html = await r.text();
     ensure(r.status === 200, 'HTTP ' + r.status);
     if (route === '/' || route === '/pricing/') {
-      ensure(html.includes('Start your free trial'), 'live purchase button missing');
+      ensure(html.includes('Start Your Free Trial'), 'live purchase button missing');
       const trialButtons = [...html.matchAll(/<button\b[^>]*data-waitlist-pick[^>]*>([\s\S]*?)<\/button>/g)];
       if (route === '/pricing/') {
-        ensure(trialButtons.length === 4 && trialButtons.every(m => m[1].trim() === 'Start your free trial'), 'pricing plan buttons are not live');
+        ensure(trialButtons.length === 4 && trialButtons.every(m => m[1].trim() === 'Start Your Free Trial'), 'pricing plan buttons are not live');
         ensure(/<section\b[^>]*id="waitlist"[^>]*\bhidden\b/.test(html), 'waitlist section is not hidden');
       }
     }

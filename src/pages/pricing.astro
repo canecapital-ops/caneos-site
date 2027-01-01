@@ -55,7 +55,7 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
           </div>
           <div class="plan-cta-wrap">
             <button type="button" class="btn btn-primary btn-full" data-waitlist-pick="CaneOS Individual" data-tier="individual">
-              {PURCHASE_LIVE ? 'Start your free trial' : 'Join the waitlist / start free trial soon'}
+              {PURCHASE_LIVE ? 'Start Your Free Trial' : 'Join the waitlist / start free trial soon'}
             </button>
           </div>
         </article>
@@ -77,7 +77,7 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
           </div>
           <div class="plan-cta-wrap">
             <button type="button" class="btn btn-primary btn-full" data-waitlist-pick="CaneOS Family" data-tier="family">
-              {PURCHASE_LIVE ? 'Start your free trial' : 'Join the waitlist / start free trial soon'}
+              {PURCHASE_LIVE ? 'Start Your Free Trial' : 'Join the waitlist / start free trial soon'}
             </button>
           </div>
         </article>
@@ -105,7 +105,7 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
           </div>
           <div class="plan-cta-wrap">
             <button type="button" class="btn btn-primary btn-full" data-waitlist-pick="CaneOS Entrepreneur" data-tier="entrepreneur">
-              {PURCHASE_LIVE ? 'Start your free trial' : 'Join the waitlist / start free trial soon'}
+              {PURCHASE_LIVE ? 'Start Your Free Trial' : 'Join the waitlist / start free trial soon'}
             </button>
           </div>
         </article>
@@ -130,7 +130,7 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
           </div>
           <div class="plan-cta-wrap">
             <button type="button" class="btn btn-primary btn-full" data-waitlist-pick="CaneOS Executive" data-tier="executive">
-              {PURCHASE_LIVE ? 'Start your free trial' : 'Join the waitlist / start free trial soon'}
+              {PURCHASE_LIVE ? 'Start Your Free Trial' : 'Join the waitlist / start free trial soon'}
             </button>
           </div>
         </article>
@@ -232,7 +232,7 @@ const endpoint = 'https://timely-manatee-135d41.netlify.app/';
           var tier = btn.getAttribute('data-tier');
           btn.disabled = true;
           var origText = btn.textContent;
-          btn.textContent = 'Opening checkout...';
+          btn.textContent = 'Opening Checkout...';
           try {
             var res = await fetch(API_BASE + '/checkout', {
               method: 'POST',
