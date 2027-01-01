@@ -14,6 +14,14 @@ function getProvider() {
 }
 
 export async function sendEmail({ to, subject, text, html, kind = 'transactional', meta = {}, idempotencyKey = null }) {
+  const postalAddress = 'Cane Capital LLC, 605 West 9th Street #1317, Austin, TX 78701';
+  if (!String(text ?? '').includes(postalAddress)) {
+    text = String(text ?? '') + '\n\n' + postalAddress;
+  }
+  if (html && !String(html).includes('data-business-address')) {
+    const postalHtml = '<p data-business-address style="margin:16px 0 0;font-size:12px;line-height:20px;color:#475569;">' + escapeHtml(postalAddress) + '</p>';
+    html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, () => postalHtml + '</body>') : html + postalHtml;
+  }
   const provider = getProvider();
   const from = process.env.EMAIL_FROM || 'CaneOS <support@cane.capital>';
   const id = 'email_' + Date.now() + '_' + crypto.randomBytes(6).toString('hex');
