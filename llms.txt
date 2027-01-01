@@ -4,7 +4,7 @@
 > Status: Waitlist open (launching soon; self-serve checkout and 14-day free trials open at launch)
 
 ## Overview
-CaneOS is a ready-made AI team for adults 18+. It is initially available in the United States and will roll out globally from there. It comes preloaded with company-building rules from Alan S. Knitowski, serial founder, investor, former Nasdaq CEO and father of 7, plus six bots (Chief of Staff, Household, Travel, Health, Shopping, and Finance), ready-to-use skills, setup guides, and safety rules in every bot. Entrepreneur and Executive plans also include all 11 business functions, Board of Directors and Board of Advisors kits, links to the five CCDN cost calculators, and the Funding Sources Directory (public, firm-level info only, refreshed monthly). CaneOS runs in Grok Bot (Grok Bot fees are separate) and gets better every month with automatic updates while keeping your safety rules locked under your control.
+CaneOS is a ready-made AI team. CaneOS is initially available for adults 18+ in the United States, Canada, the United Kingdom, Australia and New Zealand. It will roll out globally from there. It comes preloaded with company-building rules from Alan S. Knitowski, serial founder, investor, former Nasdaq CEO and father of 7, plus six bots (Chief of Staff, Household, Travel, Health, Shopping, and Finance), ready-to-use skills, setup guides, and safety rules in every bot. Entrepreneur and Executive plans also include all 11 business functions, Board of Directors and Board of Advisors kits, links to the five CCDN cost calculators, and the Funding Sources Directory (public, firm-level info only, refreshed monthly). CaneOS runs in Grok Bot (Grok Bot fees are separate) and gets better every month with automatic updates while keeping your safety rules locked under your control.
 
 ## Planned Launch Pricing (Waitlist Open)
 Yearly plans give you 2 months free: the yearly price is 10 times the monthly price.
@@ -17,7 +17,8 @@ Yearly plans give you 2 months free: the yearly price is 10 times the monthly pr
 - 14-day free trial, card required up front, on every tier. Trial includes the core version; first paid charge unlocks the full library.
 - Monthly or annual billing in advance. Auto-renew with consent at checkout, advance reminders before trial end and annual renewals, one-click online cancellation.
 - No refunds or partial credits for unused time (except where required by law or billing error). Upgrades charged at full new price immediately; downgrades take effect at end of paid period.
-- Initially available in the US only. It will roll out globally from there. Governing law: State of Texas.
+- CaneOS is initially available for adults 18+ in the United States, Canada, the United Kingdom, Australia and New Zealand. It will roll out globally from there. Governing law: State of Texas.
+- Prices are in US dollars. Local taxes such as VAT or GST are added at checkout where required.
 
 ## Key Pages
 - Home: https://www.os.cane.capital/
