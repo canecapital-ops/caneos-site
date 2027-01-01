@@ -1,0 +1,273 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NewsletterStrip from '../components/NewsletterStrip.astro';
+
+const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const checkCmd = `B=https://caneos-updates.apps.grok.bot
+curl -s $B/v1/public-key > /tmp/caneos.pem
+curl -s -D /tmp/h.txt -o /tmp/m.json -w "%{http_code}\\n" -H "Authorization: Bearer $CANEOS_KEY" $B/v1/manifest
+grep -i '^x-caneos-signature:' /tmp/h.txt | cut -d' ' -f2 | tr -d '\\r' | base64 -d > /tmp/s.bin
+openssl pkeyutl -verify -pubin -inkey /tmp/caneos.pem -rawin -in /tmp/m.json -sigfile /tmp/s.bin`;
+---
+<BaseLayout
+  title="Download Directions — CaneOS"
+  description="Click-by-click directions for installing CaneOS in Grok Bot: get Grok Bot, start your CaneOS free trial, save your subscriber key, install CaneOS, and confirm it worked."
+  canonicalPath="/download-directions/"
+>
+  <section class="section section-tint">
+    <div class="container prose">
+      <p class="eyebrow">Download Directions</p>
+      <h1>Download Directions</h1>
+      <p class="hero-sub">
+        New to this? Follow these directions one step at a time, from the very start until CaneOS is working in your Grok Bot. Each step is one action. Do this, then this, then this.
+      </p>
+      <p>Pick the path that fits you:</p>
+      <ul class="path-jump">
+        <li><a class="btn btn-primary" href="#path-a">Path A: I'm new to Grok Bot</a></li>
+        <li><a class="btn btn-secondary" href="#path-b">Path B: I already have Grok Bot</a></li>
+      </ul>
+      <p class="fine-print" style="margin-bottom:0;">
+        Before you start, have your CaneOS subscriber key ready. It is in your welcome email, and you can also see it on your <a href={B + 'account/'}>My Account</a> page. Keep it private, like a password.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="path-a">
+    <div class="container prose">
+      <p class="eyebrow">Path A</p>
+      <h2>I'm new to Grok Bot</h2>
+
+      <h3>A1. Get Grok Bot</h3>
+      <ol class="dir-steps">
+        <li>
+          Go to the <a href={B + 'help/#install-paths'}>Help &amp; FAQ page</a>. In the <strong>New to Grok Bot?</strong> box, choose <strong>Get Grok Bot</strong>. That button opens our Grok Bot invitation link. The note under it says: "We earn a credit if you sign up through this link."
+        </li>
+        <li>On the invitation page, choose <strong>Start your 14 day free trial</strong>.</li>
+        <li>Finish signing up on the screens that follow, using the email address you want for your Grok Bot account.</li>
+      </ol>
+
+      <h3>A2. Download and install Grok Bot</h3>
+      <div class="dir-cols">
+        <div class="dir-col">
+          <h4>On a desktop computer (Windows)</h4>
+          <ol class="dir-steps">
+            <li>Open the <a href="https://grok.com/bot/download" target="_blank" rel="noopener">Download Grok Bot</a> page.</li>
+            <li>Under <strong>Windows</strong>, choose <strong>Installer</strong>.</li>
+            <li>Open the downloaded installer file.</li>
+            <li>Follow the installer's prompts until it finishes.</li>
+            <li>Open Grok Bot.</li>
+          </ol>
+        </div>
+        <div class="dir-col">
+          <h4>On an iPhone</h4>
+          <ol class="dir-steps">
+            <li>Open the <a href="https://grok.com/bot/download" target="_blank" rel="noopener">Download Grok Bot</a> page.</li>
+            <li>Under <strong>iOS</strong>, choose <strong>App Store</strong>.</li>
+            <li>Install Grok Bot from the App Store.</li>
+            <li>Open Grok Bot.</li>
+          </ol>
+        </div>
+      </div>
+      <p class="fine-print">Grok Bot is free to download. Any Grok Bot plan fees are separate from CaneOS.</p>
+
+      <h3>A3. Sign in and finish the free setup</h3>
+      <div class="dir-cols">
+        <div class="dir-col">
+          <h4>On a desktop computer (Windows)</h4>
+          <ol class="dir-steps">
+            <li>On the welcome screen, choose <strong>Sign in</strong>.</li>
+            <li>Finish signing in in your browser, with the same account you used to sign up.</li>
+            <li>Return to the Grok Bot app.</li>
+            <li>After a short intro, Grok Bot sets up your first Bot, named <strong>Grok Bot</strong>, and opens a chat with it.</li>
+          </ol>
+        </div>
+        <div class="dir-col">
+          <h4>On an iPhone</h4>
+          <ol class="dir-steps">
+            <li>Choose <strong>Continue with Google</strong>, <strong>Sign in with Apple</strong>, or <strong>Continue with email</strong>. If Grok Bot offers <strong>Continue as</strong> your account, you can choose that instead.</li>
+            <li>Sign in with the same account you used to sign up.</li>
+            <li>If your account asks for a code from an authenticator app, enter it on the <strong>Enter your verification code</strong> screen.</li>
+            <li>Finish the first-run tour, choose a first Bot, and wait while your Bot's computer is set up.</li>
+          </ol>
+        </div>
+      </div>
+
+      <h3>A4. Start your CaneOS free trial</h3>
+      <ol class="dir-steps">
+        <li>Open the CaneOS <a href={B + 'pricing/'}>Pricing Page</a>.</li>
+        <li>Choose <strong>Monthly</strong> or <strong>Yearly</strong>.</li>
+        <li>On the plan you want, choose <strong>Start your free trial</strong>.</li>
+        <li>Finish checkout. A card is required, and you won't be charged during the 14-day free trial if you cancel before it ends.</li>
+        <li>Open your welcome email, <strong>Your CaneOS subscriber key and install steps</strong>, and copy your subscriber key. You can also open <a href={B + 'account/'}>My Account</a>, enter your billing email under <strong>Billing email address</strong>, choose <strong>Email sign-in link</strong>, open the link in your email, and choose <strong>Reveal key once</strong>.</li>
+      </ol>
+
+      <h3>A5. Install CaneOS with your key</h3>
+      <p>Continue with <a href="#install">Install CaneOS with your key</a> below.</p>
+    </div>
+  </section>
+
+  <section class="section section-subtle" id="path-b">
+    <div class="container prose">
+      <p class="eyebrow">Path B</p>
+      <h2>I already have Grok Bot</h2>
+
+      <h3>B1. Start your CaneOS free trial</h3>
+      <ol class="dir-steps">
+        <li>Open Grok Bot and make sure you're signed in.</li>
+        <li>Open the CaneOS <a href={B + 'pricing/'}>Pricing Page</a>.</li>
+        <li>Choose <strong>Monthly</strong> or <strong>Yearly</strong>.</li>
+        <li>On the plan you want, choose <strong>Start your free trial</strong>.</li>
+        <li>Finish checkout. A card is required, and you won't be charged during the 14-day free trial if you cancel before it ends.</li>
+        <li>Open your welcome email, <strong>Your CaneOS subscriber key and install steps</strong>, and copy your subscriber key. You can also open <a href={B + 'account/'}>My Account</a>, enter your billing email under <strong>Billing email address</strong>, choose <strong>Email sign-in link</strong>, open the link in your email, and choose <strong>Reveal key once</strong>.</li>
+      </ol>
+      <p class="fine-print">Already started your trial? Skip to B2.</p>
+
+      <h3>B2. Install CaneOS with your key</h3>
+      <p>Continue with <a href="#install">Install CaneOS with your key</a> below.</p>
+    </div>
+  </section>
+
+  <section class="section" id="install">
+    <div class="container prose">
+      <p class="eyebrow">Both paths</p>
+      <h2>Install CaneOS with your key</h2>
+      <p>Do these steps in your Grok Bot chat. Type each message below as written.</p>
+      <ol class="dir-steps">
+        <li>
+          Open the chat with your Bot.
+        </li>
+        <li>
+          Type this message and send it:
+          <p class="say">Save my CaneOS key as an environment secret named CANEOS_KEY.</p>
+        </li>
+        <li>
+          Your Bot opens a secure secret card. Paste your subscriber key into the masked field on that card only. Never paste your key into the chat or into a skill file.
+          <div class="shot-placeholder" role="img" aria-label="Screenshot placeholder: the secure secret card with its masked field and Save securely button">Screenshot placeholder: the secure secret card</div>
+        </li>
+        <li>On the secure secret card, choose <strong>Save securely</strong>. The card then says <strong>Saved</strong>.</li>
+        <li>
+          Type this message and send it:
+          <p class="say">Install the CaneOS Starter skills from https://github.com/canecapital-ops/caneos-starter and save them as my skills.</p>
+        </li>
+        <li>
+          Type this message and send it:
+          <p class="say">Use the CaneOS skills to load this month's release and set up my Chief of Staff bot.</p>
+        </li>
+        <li>Answer your Chief of Staff's setup questions, one at a time.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-tint" id="confirm">
+    <div class="container prose">
+      <p class="eyebrow">Both paths</p>
+      <h2>How to confirm it worked</h2>
+      <ol class="dir-steps">
+        <li>
+          <p class="expect" style="margin-top:0;"><strong>After you saved your key:</strong> your Bot confirms a secret named <code>CANEOS_KEY</code> and never shows the key itself.</p>
+        </li>
+        <li>
+          <p class="expect" style="margin-top:0;"><strong>After you installed the skills:</strong> your Bot lists the 6 CaneOS Starter skills.</p>
+        </li>
+        <li>
+          Type this message, then paste the lines in the box under it, and send it:
+          <p class="say">Run this and tell me only the two status codes and whether the signature verified:</p>
+          <pre class="cmd"><code>{checkCmd}</code></pre>
+          <p class="expect"><strong>You should see:</strong> <code>200</code> and <code>200</code>, and <strong>Signature Verified Successfully</strong>.</p>
+        </li>
+        <li>
+          <p class="expect" style="margin-top:0;"><strong>After you asked it to load this month's release:</strong> your Bot names release <strong>2027.01</strong> and sets up your Chief of Staff.</p>
+        </li>
+        <li>
+          Type this message and send it:
+          <p class="say">Email my dentist to move my appointment.</p>
+          <p class="expect"><strong>You should see:</strong> a draft for you to review. Nothing is sent until you approve it.</p>
+        </li>
+      </ol>
+      <div class="faq-item">
+        <h3>If something doesn't look right</h3>
+        <p>If the connection check shows <code>401</code>, the key is wrong or was replaced. If it shows <code>403</code>, the subscription is past due. For anything else, email <a href="mailto:support@cane.capital">support@cane.capital</a> with a screenshot. Never send your key.</p>
+      </div>
+      <p style="margin-top:24px;"><a href={B + 'help/'}>Back to Help &amp; FAQ</a></p>
+    </div>
+  </section>
+
+  <NewsletterStrip sourcePage="/download-directions/" />
+</BaseLayout>
+
+<style>
+  .path-jump {
+    list-style: none;
+    padding-left: 0 !important;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0 0 16px;
+  }
+  .path-jump li { margin: 0; }
+  .path-jump a { min-height: 44px; }
+  .dir-steps { padding-left: 24px; }
+  .dir-steps > li { margin-bottom: 16px; line-height: 1.6; }
+  .dir-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin: 0 0 16px;
+  }
+  .dir-col {
+    min-width: 0;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    overflow-wrap: break-word;
+  }
+  .dir-col h4 { margin: 0 0 12px; font-size: 1rem; color: #0f172a; }
+  .referral {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 12px 0 0;
+  }
+  .referral a { min-height: 44px; min-width: 44px; color: #ffffff; }
+  .referral a:focus-visible { outline: 2px solid #0066cc; outline-offset: 2px; }
+  .referral span { flex-basis: 100%; font-size: 0.8125rem; line-height: 1.6; color: #334155; }
+  .say {
+    margin: 8px 0 0;
+    padding: 12px 16px;
+    background: #eff6ff;
+    border-left: 3px solid #0066cc;
+    border-radius: 4px;
+    color: #0f172a;
+    overflow-wrap: anywhere;
+  }
+  .expect { margin: 8px 0 0; color: #334155; }
+  .cmd {
+    margin: 8px 0 0;
+    padding: 12px 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  .shot-placeholder {
+    margin: 12px 0 0;
+    padding: 24px 16px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 4px;
+    color: #334155;
+    font-size: 0.875rem;
+    text-align: center;
+  }
+  h3 { margin-top: 24px; }
+  @media (max-width: 760px) {
+    .dir-cols { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .dir-col { padding: 16px; }
+  }
+</style>
