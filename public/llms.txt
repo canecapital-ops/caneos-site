@@ -1,0 +1,30 @@
+# CaneOS — The operating system for your AI team.
+> Official site: https://www.os.cane.capital/
+> Operated by: Cane Capital LLC (a Nevada limited liability company)
+> Status: Waitlist open (launching soon; self-serve checkout and 14-day free trials open at launch)
+
+## Overview
+CaneOS is a ready-made AI team for adults 18+ in the United States. It comes preloaded with company-building rules from Alan S. Knitowski, serial founder and ex-Nasdaq CEO, plus six bots (Chief of Staff, Household, Travel, Health, Shopping, and Finance), ready-to-use skills, setup guides, and safety rules in every bot. Entrepreneur and Executive plans also include all 11 business functions, Board of Directors and Board of Advisors kits, links to the five CCDN cost calculators, and the Funding Sources Directory (public, firm-level info only, refreshed monthly). CaneOS runs in Grok Bot (Grok Bot fees are separate) and gets better every month with automatic signed updates while keeping local guardrails locked.
+
+## Planned Launch Pricing (Waitlist Open)
+- CaneOS Individual (1 adult): $29/month or $249/year
+- CaneOS Family (up to 6 adults): $59/month or $499/year
+- CaneOS Entrepreneur (1 founder, personal + business): $149/month or $1,249/year (Optional Family add-on: $39/month or $329/year)
+- CaneOS Executive (up to 10 seats, includes quarterly briefing from Alan S. Knitowski): $1,500/month or $14,900/year (Optional extra seats: $99/month or $999/year each)
+
+## Billing & Refund Policy (at launch)
+- 14-day free trial, card required up front, on every tier. Trial includes the core version; first paid charge unlocks the full library.
+- Monthly or annual billing in advance. Auto-renew with consent at checkout, advance reminders before trial end and annual renewals, one-click online cancellation.
+- No refunds or partial credits for unused time (except where required by law or billing error). Upgrades charged at full new price immediately; downgrades take effect at end of paid period.
+- US only at launch. Governing law: State of Texas.
+
+## Key Pages
+- Home: https://www.os.cane.capital/
+- Pricing & Waitlist: https://www.os.cane.capital/pricing/
+- Help & FAQ: https://www.os.cane.capital/help/
+- Terms of Service: https://www.os.cane.capital/terms/
+- Privacy Policy: https://www.os.cane.capital/privacy/
+- Refund Policy: https://www.os.cane.capital/refund/
+
+## Contact
+- Support: support@os.cane.capital

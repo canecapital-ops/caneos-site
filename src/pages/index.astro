@@ -1,0 +1,223 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NewsletterStrip from '../components/NewsletterStrip.astro';
+
+const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'CaneOS',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Grok Bot',
+  description: 'The operating system for your AI team. Preloaded with company-building rules from Alan S. Knitowski, six bots, safety rules, and monthly updates.',
+  url: 'https://www.os.cane.capital/',
+  publisher: {
+    '@type': 'Organization',
+    name: 'Cane Capital LLC',
+    url: 'https://cane.capital/'
+  }
+};
+---
+<BaseLayout
+  title="CaneOS — The Operating System for Your AI Team"
+  description="A whole AI team, preloaded with rules from Alan S. Knitowski, serial founder and ex-Nasdaq CEO. Six bots, safety rules, and monthly updates. Join the waitlist."
+  canonicalPath="/"
+  schemas={[orgSchema]}
+>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">CaneOS &middot; The operating system for your AI team</p>
+        <h1>A whole AI team, preloaded with rules from Alan S. Knitowski, serial founder and ex-Nasdaq CEO.</h1>
+        <p class="hero-sub">
+          Get a Chief of Staff bot and five specialist bots. Every bot has safety rules. Entrepreneur and Executive add a Funding Sources Directory. CaneOS gets better every month.
+        </p>
+        <div class="hero-actions">
+          <a href={B + 'pricing/'} class="btn btn-primary">Join the waitlist / start free trial soon</a>
+          <a href="#newsletter" class="btn btn-secondary">Get the free newsletter</a>
+        </div>
+        <p class="hero-note">
+          <strong>Early access waitlist open.</strong> CaneOS is not yet available for purchase. Self-serve plans and 14-day free trials open at launch for adults 18+ in the United States.
+        </p>
+      </div>
+      <div class="hero-media">
+        <img
+          src={B + 'caneos-spokesman.webp'}
+          alt="Illustrated CaneOS spokesman introducing the six-bot AI team"
+          width="960"
+          height="540"
+          loading="eager"
+          decoding="async"
+        />
+        <p class="hero-caption">CaneOS runs in Grok Bot. Install once, and your bots stay updated every month.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="included">
+    <div class="container">
+      <p class="eyebrow">What comes preloaded</p>
+      <h2>CaneOS comes ready to use.</h2>
+      <p style="max-width:68ch;">
+        CaneOS is made for adults who want a ready-made AI team without building prompts from scratch. Start by talking to your Chief of Staff in plain words.
+      </p>
+      <div class="grid-3" style="margin-top:24px;">
+        <div class="card">
+          <h3 class="card-title">Company-building rules</h3>
+          <p>Preloaded rules from Alan S. Knitowski, serial founder and ex-Nasdaq CEO, for setting priorities, making decisions, sharing work, and checking results.</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Six bots, each with a clear job</h3>
+          <p>Your Chief of Staff handles your calendar, inbox, and tasks. Five specialist bots report to it: Household, Travel, Health, Shopping, and Finance.</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">11 ready-to-use skills &amp; guides</h3>
+          <p>Your bots know how to draft messages, compare purchases, plan trips, and run an always-on computer for heavy or background tasks. Simple setup guides are included.</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Safety rules in every bot</h3>
+          <p>Your bots draft messages before sending and ask before buying, booking, canceling, or deleting anything. You set your own passwords and two-factor login.</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Funding Sources Directory</h3>
+          <p>Included on Entrepreneur and Executive: public, firm-level info across 10 funding types — grants, fellowships, accelerators, pitch competitions, angel groups, VC, PE, banks and SBA lenders, venture debt, and revenue-based financing — updated monthly.</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Better every month</h3>
+          <p>Install once, then updates are automatic. Small stub skills load the latest signed instructions each month while your local safety rules stay locked on your side.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-subtle" id="bots">
+    <div class="container">
+      <p class="eyebrow">Meet your six bots</p>
+      <h2>One Chief of Staff and five specialists</h2>
+      <div class="grid-3" style="margin-top:24px;">
+        <div class="card">
+          <h3 class="card-title">Chief of Staff</h3>
+          <p>Coordinates your calendar, inbox, priorities, and daily tasks, and routes specialist work to the right bot.</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Household</h3>
+          <p>Helps organize meals, chores, home repairs, schedules, and family events.</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Travel</h3>
+          <p>Helps plan trips, compare itineraries, organize travel details, and handle schedule changes.</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Health</h3>
+          <p>Supports wellness routines and helps you prepare questions and notes for appointments.</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Shopping</h3>
+          <p>Compares products, tracks orders and returns, and prepares purchase options for your approval.</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Finance</h3>
+          <p>Helps track budgets, bills, recurring subscriptions, and savings basics.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="plans">
+    <div class="container">
+      <p class="eyebrow">Planned launch tiers &middot; Waitlist open</p>
+      <h2>Plans for one adult, a family, a founder, or a leadership team</h2>
+      <p style="max-width:68ch;">
+        Higher plans include all features of lower plans. Each plan has its own number of seats. All four plans will be self-serve online at launch with no sales calls.
+      </p>
+      <div class="grid-4" style="margin-top:24px;">
+        <div class="card">
+          <h3 class="card-title">CaneOS Individual</h3>
+          <p class="tabular" style="font-size:1.25rem;font-weight:800;color:#0f172a;margin-bottom:4px;">$29/mo <span style="font-size:0.875rem;font-weight:500;color:#475569;">or $249/yr</span></p>
+          <p style="font-size:0.875rem;font-weight:600;color:#004c99;margin-bottom:8px;">1 adult</p>
+          <p style="font-size:0.875rem;">Six personal bots, founder rules, skills, setup guides, safety rules, and monthly updates.</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">CaneOS Family</h3>
+          <p class="tabular" style="font-size:1.25rem;font-weight:800;color:#0f172a;margin-bottom:4px;">$59/mo <span style="font-size:0.875rem;font-weight:500;color:#475569;">or $499/yr</span></p>
+          <p style="font-size:0.875rem;font-weight:600;color:#004c99;margin-bottom:8px;">Up to 6 adults</p>
+          <p style="font-size:0.875rem;">Everything in Individual, plus personal bots for each adult and family coordination tools.</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">CaneOS Entrepreneur</h3>
+          <p class="tabular" style="font-size:1.25rem;font-weight:800;color:#0f172a;margin-bottom:4px;">$149/mo <span style="font-size:0.875rem;font-weight:500;color:#475569;">or $1,249/yr</span></p>
+          <p style="font-size:0.875rem;font-weight:600;color:#004c99;margin-bottom:8px;">1 founder (personal + business)</p>
+          <p style="font-size:0.875rem;">Everything in Family, plus all 11 business functions, both board kits, CCDN calculator links, and the Funding Sources Directory.</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">CaneOS Executive</h3>
+          <p class="tabular" style="font-size:1.25rem;font-weight:800;color:#0f172a;margin-bottom:4px;">$1,500/mo <span style="font-size:0.875rem;font-weight:500;color:#475569;">or $14,900/yr</span></p>
+          <p style="font-size:0.875rem;font-weight:600;color:#004c99;margin-bottom:8px;">Up to 10 seats</p>
+          <p style="font-size:0.875rem;">Everything in Entrepreneur for each seat, company-wide rules, role setups, and a quarterly briefing from Alan S. Knitowski.</p>
+        </div>
+      </div>
+      <div style="margin-top:24px;">
+        <a href={B + 'pricing/'} class="btn btn-primary">Compare all 4 plans &amp; join the waitlist</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-subtle" id="safety">
+    <div class="container">
+      <div class="grid-2">
+        <div>
+          <p class="eyebrow">Safety rules in every bot</p>
+          <h2>You stay in control of every action</h2>
+          <p>
+            Safety rules are stored locally and locked on your side. Remote monthly updates can never widen what your bots can spend, send, or sign in to.
+          </p>
+          <ul style="padding-left:20px;color:#334155;">
+            <li style="margin-bottom:8px;">Bots draft messages and emails for your review before sending.</li>
+            <li style="margin-bottom:8px;">Bots ask your approval before buying, booking, canceling, or deleting anything.</li>
+            <li style="margin-bottom:8px;">You set your own passwords and use authenticator-app two-factor login.</li>
+            <li style="margin-bottom:8px;">Your personal, family, and business data stays inside your Grok Bot.</li>
+            <li style="margin-bottom:8px;">One-tap approval is used only if a local safety rule or update stub needs to change.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="eyebrow">Always-on computer &amp; automatic updates</p>
+          <h2>Install once. Updates run every month.</h2>
+          <p>
+            Every tier includes an always-on computer skill and rule: keep one PC or laptop always on and never sleeping, with the display off after short idle and password lock on wake, for long or heavy jobs, sites that block cloud IPs, and background tasks. Every action there still requires your approval, and running locally does not reduce AI usage.
+          </p>
+          <p>
+            Each month, your bots automatically load the latest verified instructions and guides using your subscriber key. On Entrepreneur and Executive, the Funding Sources Directory also refreshes monthly with new sources, closed programs, and updated deadlines.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="questions">
+    <div class="container">
+      <p class="eyebrow">Popular questions</p>
+      <h2>Quick answers before launch</h2>
+      <div class="grid-3" style="margin-top:24px;">
+        <div class="card">
+          <h3 class="card-title">I'm new to AI. Can I use CaneOS?</h3>
+          <p>Yes. CaneOS is made for adults new to AI. Your bots come with their instructions ready. Start by talking to your Chief of Staff in plain words.</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Can CaneOS send messages or spend money on its own?</h3>
+          <p>No. Your bots show you each message before sending it and ask before buying, booking, canceling, signing up, or deleting anything.</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Do I need Grok Bot?</h3>
+          <p>Yes. CaneOS runs in Grok Bot. Any Grok Bot fees are separate. Available for adults 18+ in the United States at launch.</p>
+        </div>
+      </div>
+      <div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:12px;">
+        <a href={B + 'help/'} class="btn btn-secondary">Read all Help &amp; FAQ</a>
+        <a href={B + 'pricing/'} class="btn btn-primary">Join the waitlist / start free trial soon</a>
+      </div>
+    </div>
+  </section>
+
+  <NewsletterStrip sourcePage="/" />
+</BaseLayout>

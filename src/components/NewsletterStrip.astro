@@ -1,0 +1,96 @@
+---
+interface Props {
+  sourcePage: string;
+}
+const { sourcePage } = Astro.props;
+const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const endpoint = 'https://timely-manatee-135d41.netlify.app/';
+---
+<section class="newsletter-band" id="newsletter" aria-labelledby="newsletter-heading">
+  <div class="container">
+    <div class="newsletter-inner">
+      <p class="eyebrow">Free monthly updates</p>
+      <h2 id="newsletter-heading">Get the free CaneOS newsletter</h2>
+      <p>Once a month, see what's new in CaneOS and learn one simple way to use your AI team.</p>
+      <form
+        class="form-inline"
+        data-caneos-newsletter-form
+        data-endpoint={endpoint}
+        data-source-page={sourcePage}
+        novalidate
+      >
+        <input type="hidden" name="form-name" value="caneos-newsletter" />
+        <div class="hp-field" aria-hidden="true">
+          <label for={"nl-hp-" + sourcePage.replace(/[^a-z0-9]/gi, '')}>Leave this field blank</label>
+          <input id={"nl-hp-" + sourcePage.replace(/[^a-z0-9]/gi, '')} name="bot-field" tabindex="-1" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for={"nl-email-" + sourcePage.replace(/[^a-z0-9]/gi, '')}>Email address</label>
+          <input
+            id={"nl-email-" + sourcePage.replace(/[^a-z0-9]/gi, '')}
+            class="form-input"
+            type="email"
+            name="email"
+            required
+            autocomplete="email"
+            placeholder="you@example.com"
+          />
+        </div>
+        <button type="submit" class="btn btn-primary">Send me the newsletter</button>
+      </form>
+      <p class="form-msg" data-nl-status role="status" aria-live="polite"></p>
+      <p class="fine-print">
+        Free. Monthly email, plus an occasional short update. For adults 18+. Unsubscribe anytime. See our <a href={B + 'privacy/'}>Privacy Policy</a>.
+      </p>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    if (window.__caneosNewsletterBound) return;
+    window.__caneosNewsletterBound = true;
+    document.querySelectorAll('[data-caneos-newsletter-form]').forEach(function (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var status = form.parentElement.querySelector('[data-nl-status]');
+        var emailInput = form.querySelector('input[name="email"]');
+        var hpInput = form.querySelector('input[name="bot-field"]');
+        var btn = form.querySelector('button[type="submit"]');
+        var email = (emailInput.value || '').trim();
+        if (hpInput && hpInput.value) return;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          status.textContent = 'Enter a valid email address.';
+          status.className = 'form-msg err';
+          emailInput.focus();
+          return;
+        }
+        btn.disabled = true;
+        status.textContent = 'Saving your signup...';
+        status.className = 'form-msg';
+        var body = new URLSearchParams({
+          'form-name': 'caneos-newsletter',
+          'email': email,
+          'source_page': form.getAttribute('data-source-page') || window.location.pathname,
+          'consent_text_version': 'newsletter-v1-2026-12-31',
+          'submitted_at': new Date().toISOString()
+        });
+        fetch(form.getAttribute('data-endpoint'), {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body.toString()
+        }).then(function () {
+          status.textContent = "You're on the list for the free monthly CaneOS newsletter.";
+          status.className = 'form-msg ok';
+          emailInput.value = '';
+          btn.disabled = false;
+        }).catch(function () {
+          status.textContent = "We couldn't complete your signup. Please try again later.";
+          status.className = 'form-msg err';
+          btn.disabled = false;
+        });
+      });
+    });
+  })();
+</script>
