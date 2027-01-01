@@ -860,3 +860,58 @@ tr:last-child td {
 
 /* Preserve the waitlist form for rollback while hiding it after launch. */
 #waitlist[hidden] { display: none; }
+
+/* Consistent vertical rhythm between top-level sections */
+#main > section {
+  --section-space: 56px;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: var(--section-space);
+  padding-bottom: var(--section-space);
+  border-bottom: 1px solid var(--border-subtle);
+}
+#main > section + section {
+  border-top: 0;
+}
+#main > section > .container:nth-child(1 of :not(script, style, template, noscript, [hidden])),
+#main > section > .container:nth-child(1 of :not(script, style, template, noscript, [hidden])) > *:nth-child(1 of :not(script, style, template, noscript, [hidden])),
+#main > section > .container:nth-child(1 of :not(script, style, template, noscript, [hidden])) > div:is(#founders-note, .newsletter-inner, :not([class]), .grid-2):nth-child(1 of :not(script, style, template, noscript, [hidden])) > *:nth-child(1 of :not(script, style, template, noscript, [hidden])),
+#main > section > .container:nth-child(1 of :not(script, style, template, noscript, [hidden])) > div.grid-2:nth-child(1 of :not(script, style, template, noscript, [hidden])) > div:not([class]) > *:nth-child(1 of :not(script, style, template, noscript, [hidden])),
+#main > section.hero .hero-lead-text > .eyebrow:nth-child(1 of :not(script, style, template, noscript, [hidden])) {
+  margin-top: 0;
+}
+#main > section > .container:nth-child(1 of :not(script, style, template, noscript, [hidden])).eyebrow,
+#main > section > .container:nth-child(1 of :not(script, style, template, noscript, [hidden])) > *:nth-child(1 of :not(script, style, template, noscript, [hidden])).eyebrow,
+#main > section > .container:nth-child(1 of :not(script, style, template, noscript, [hidden])) > div:is(#founders-note, .newsletter-inner, :not([class]), .grid-2):nth-child(1 of :not(script, style, template, noscript, [hidden])) > *:nth-child(1 of :not(script, style, template, noscript, [hidden])).eyebrow,
+#main > section > .container:nth-child(1 of :not(script, style, template, noscript, [hidden])) > div.grid-2:nth-child(1 of :not(script, style, template, noscript, [hidden])) > div:not([class]) > *:nth-child(1 of :not(script, style, template, noscript, [hidden])).eyebrow,
+#main > section.hero .hero-lead-text > .eyebrow:nth-child(1 of :not(script, style, template, noscript, [hidden])).eyebrow {
+  display: block;
+}
+#main > section > .container:nth-last-child(1 of :not(script, style, template, noscript, [hidden])),
+#main > section > .container:nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > *:nth-last-child(1 of :not(script, style, template, noscript, [hidden])),
+#main > section > .container:nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > div:is(.prose, #founders-note, .newsletter-inner, :not([class]), .grid-2, .grid-3, .grid-4):nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > *:nth-last-child(1 of :not(script, style, template, noscript, [hidden])),
+#main > section > .container:nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > div.grid-2:nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > div:not([class]) > *:nth-last-child(1 of :not(script, style, template, noscript, [hidden])),
+#main > section > .container:nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > ol.install-three:nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > li:nth-last-child(1 of :not(script, style, template, noscript, [hidden])),
+#main > section.hero > .container .hero-support > *:nth-last-child(1 of :not(script, style, template, noscript, [hidden])) {
+  margin-bottom: 0;
+}
+@media (max-width: 760px) {
+  #main > section {
+    --section-space: 40px;
+  }
+}
+
+/* Remove residual spacing inside final lists and desktop grid columns */
+#main > section > .container.about-grid:nth-child(1 of :not(script, style, template, noscript, [hidden])) > div > .eyebrow:nth-child(1 of :not(script, style, template, noscript, [hidden])) {
+  margin-top: 0;
+  display: block;
+}
+#main > section > .container:nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > :is(ul, ol):nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > li:nth-last-child(1 of :not(script, style, template, noscript, [hidden])),
+#main > section > .container:nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > :is(ul, ol):nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > li:nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > :is(ul, ol):nth-last-child(1 of :not(script, style, template, noscript, [hidden])),
+#main > section > .container:nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > :is(ul, ol):nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > li:nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > :is(ul, ol):nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > li:nth-last-child(1 of :not(script, style, template, noscript, [hidden])),
+#main > section > .container:nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > div.grid-2:nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > div:not([class]) > :is(ul, ol):nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > li:nth-last-child(1 of :not(script, style, template, noscript, [hidden])) {
+  margin-bottom: 0;
+}
+#main > section > .container:nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > div.grid-2:nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > div:not([class]) > :is(ul, ol):nth-last-child(1 of :not(script, style, template, noscript, [hidden])) > li:nth-last-child(1 of :not(script, style, template, noscript, [hidden])) {
+  margin-bottom: 0 !important;
+}
