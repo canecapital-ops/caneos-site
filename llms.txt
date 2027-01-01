@@ -4,7 +4,7 @@
 > Status: Waitlist open (launching soon; self-serve checkout and 14-day free trials open at launch)
 
 ## Overview
-CaneOS is a ready-made AI team for adults 18+ in the United States. It comes preloaded with company-building rules from Alan S. Knitowski, serial founder and ex-Nasdaq CEO, plus six bots (Chief of Staff, Household, Travel, Health, Shopping, and Finance), ready-to-use skills, setup guides, and safety rules in every bot. Entrepreneur and Executive plans also include all 11 business functions, Board of Directors and Board of Advisors kits, links to the five CCDN cost calculators, and the Funding Sources Directory (public, firm-level info only, refreshed monthly). CaneOS runs in Grok Bot (Grok Bot fees are separate) and gets better every month with automatic signed updates while keeping local guardrails locked.
+CaneOS is a ready-made AI team for adults 18+ in the United States. It comes preloaded with company-building rules from Alan S. Knitowski, serial founder and ex-Nasdaq CEO, plus six bots (Chief of Staff, Household, Travel, Health, Shopping, and Finance), ready-to-use skills, setup guides, and safety rules in every bot. Entrepreneur and Executive plans also include all 11 business functions, Board of Directors and Board of Advisors kits, links to the five CCDN cost calculators, and the Funding Sources Directory (public, firm-level info only, refreshed monthly). CaneOS runs in Grok Bot (Grok Bot fees are separate) and gets better every month with automatic updates while keeping your safety rules locked under your control.
 
 ## Planned Launch Pricing (Waitlist Open)
 Yearly plans give you 2 months free: the yearly price is 10 times the monthly price.
@@ -22,6 +22,7 @@ Yearly plans give you 2 months free: the yearly price is 10 times the monthly pr
 ## Key Pages
 - Home: https://www.os.cane.capital/
 - Pricing & Waitlist: https://www.os.cane.capital/pricing/
+- About Alan S. Knitowski: https://www.os.cane.capital/about/
 - Help & FAQ: https://www.os.cane.capital/help/
 - Terms of Service: https://www.os.cane.capital/terms/
 - Privacy Policy: https://www.os.cane.capital/privacy/
